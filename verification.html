@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Status Verifikasi – Kridaya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .verify-container { max-width: 720px; margin: 0 auto; padding: 48px 24px; }
+    .status-hero {
+      background: linear-gradient(135deg, #FEF9C3, #FFF1E6);
+      border: 1.5px solid #FDE047;
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .status-hero.verified {
+      background: linear-gradient(135deg, #DCFCE7, #E0F2FE);
+      border-color: #86EFAC;
+    }
+    .countdown-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      padding: 8px 18px;
+      border-radius: var(--radius-full);
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #A16207;
+      box-shadow: var(--shadow-sm);
+      margin-top: 14px;
+    }
+    .doc-check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--gray-50);
+      border: 1px solid var(--gray-100);
+    }
+  </style>
+</head>
+<body style="background: var(--gray-50);">
+
+<!-- Top Bar -->
+<nav class="navbar">
+  <a href="index.html" class="navbar-brand">
+    <img src="assets/logo-mark.png" alt="KriDaya" class="brand-logo-img" />
+    KriDaya
+  </a>
+  <div class="flex items-center gap-3">
+    <span class="badge badge-warning" id="nav-status-badge"><span class="kr-icon" data-icon="clock"></span> Menunggu Verifikasi</span>
+    <a href="auth.html" class="btn btn-ghost btn-sm">Keluar</a>
+  </div>
+</nav>
+
+<main style="margin-top: var(--navbar-h);">
+  <div class="verify-container">
+
+    <!-- Status Hero -->
+    <div class="status-hero" id="status-hero">
+      <div style="font-size: 3.5rem; margin-bottom: 12px;" id="hero-emoji"><span class="kr-icon" data-icon="clock"></span></div>
+      <h2 style="color: var(--gray-900);" id="hero-title">Akun Sedang Diverifikasi</h2>
+      <p class="mt-2" style="max-width: 480px; margin-left: auto; margin-right: auto;" id="hero-desc">
+        Tim admin Kridaya sedang memeriksa keaslian dokumen dan identitasmu (tanda tangan surat izin, media sosial, NIB/legalitas).
+      </p>
+      <div class="countdown-box" id="countdown-box">
+        <span><span class="kr-icon" data-icon="clock"></span></span> Estimasi selesai: <span id="verify-timer">23:58:42</span>
+      </div>
+    </div>
+
+    <!-- Verification Timeline -->
+    <div class="card mb-6">
+      <div class="card-header">
+        <h4 style="color: var(--gray-900);">Progres Verifikasi (1×24 Jam)</h4>
+        <button class="btn btn-ghost btn-sm" onclick="simulateVerified()"><span class="kr-icon" data-icon="zap"></span> Simulasi Lolos Verifikasi</button>
+      </div>
+      <div class="card-body">
+        <div class="verification-timeline">
+          <div class="v-step">
+            <div class="v-step-left">
+              <div class="v-dot done">✓</div>
+              <div class="v-line done"></div>
+            </div>
+            <div class="v-content">
+              <div class="font-bold text-sm" style="color: var(--gray-900);">Registrasi & Verifikasi OTP</div>
+              <div class="text-xs text-muted mt-1">Email dan nomor WhatsApp berhasil diverifikasi.</div>
+            </div>
+          </div>
+
+          <div class="v-step">
+            <div class="v-step-left">
+              <div class="v-dot done">✓</div>
+              <div class="v-line done"></div>
+            </div>
+            <div class="v-content">
+              <div class="font-bold text-sm" style="color: var(--gray-900);">Form Identitas & Dokumen Terkirim</div>
+              <div class="text-xs text-muted mt-1">Data event/usaha dan berkas persyaratan telah masuk ke antrean admin.</div>
+            </div>
+          </div>
+
+          <div class="v-step">
+            <div class="v-step-left">
+              <div class="v-dot active" id="v-dot-3">3</div>
+              <div class="v-line" id="v-line-3"></div>
+            </div>
+            <div class="v-content">
+              <div class="font-bold text-sm" style="color: var(--primary);" id="v-title-3">Pengecekan Manual Admin</div>
+              <div class="text-xs text-muted mt-1" id="v-desc-3">Admin mengecek TTD surat izin, keaktifan sosial media, atau legalitas NIB usaha agar bebas akun bodong.</div>
+            </div>
+          </div>
+
+          <div class="v-step">
+            <div class="v-step-left">
+              <div class="v-dot pending" id="v-dot-4">4</div>
+            </div>
+            <div class="v-content" style="padding-bottom: 0;">
+              <div class="font-bold text-sm" style="color: var(--gray-500);" id="v-title-4">Akun Aktif & Siap Matching</div>
+              <div class="text-xs text-muted mt-1">Notifikasi dikirim via email & WhatsApp setelah akun disetujui.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submitted Documents Checklist -->
+    <div class="card mb-6">
+      <div class="card-header">
+        <h4 style="color: var(--gray-900);">Berkas yang Diperiksa</h4>
+        <span class="badge badge-primary">TEDxCampus 2025</span>
+      </div>
+      <div class="card-body" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="doc-check-item">
+          <div class="flex items-center gap-3">
+            <span><span class="kr-icon" data-icon="clipboard"></span></span>
+            <div>
+              <div class="font-semibold text-sm" style="color: var(--gray-900);">Surat Izin Kegiatan (TTD Resmi)</div>
+              <div class="text-xs text-muted">Surat_Izin_TEDx2025.pdf</div>
+            </div>
+          </div>
+          <span class="badge badge-success">✓ Terbaca</span>
+        </div>
+        <div class="doc-check-item">
+          <div class="flex items-center gap-3">
+            <span><span class="kr-icon" data-icon="users"></span></span>
+            <div>
+              <div class="font-semibold text-sm" style="color: var(--gray-900);">Susunan Kepanitiaan & RAB</div>
+              <div class="text-xs text-muted">Kepanitiaan_RAB.pdf</div>
+            </div>
+          </div>
+          <span class="badge badge-success">✓ Terbaca</span>
+        </div>
+        <div class="doc-check-item">
+          <div class="flex items-center gap-3">
+            <span><span class="kr-icon" data-icon="file"></span></span>
+            <div>
+              <div class="font-semibold text-sm" style="color: var(--gray-900);">Proposal Sponsorship</div>
+              <div class="text-xs text-muted">Proposal_Sponsorship.pdf</div>
+            </div>
+          </div>
+          <span class="badge badge-warning" id="doc-check-last"><span class="kr-icon" data-icon="search"></span> Sedang dicek</span>
+        </div>
+        <div class="doc-check-item">
+          <div class="flex items-center gap-3">
+            <span><span class="kr-icon" data-icon="phone"></span></span>
+            <div>
+              <div class="font-semibold text-sm" style="color: var(--gray-900);">Validasi Media Sosial & Kontak</div>
+              <div class="text-xs text-muted">@tedxcampus.bdg • 0812-xxxx-xxxx</div>
+            </div>
+          </div>
+          <span class="badge badge-warning" id="doc-check-sosmed"><span class="kr-icon" data-icon="search"></span> Sedang dicek</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-between items-center flex-wrap gap-3">
+      <a href="onboarding.html" class="btn btn-ghost">← Perbaiki Data / Dokumen</a>
+      <div class="flex gap-3">
+        <a href="dashboard-sponsor.html" class="btn btn-outline">Preview Dashboard Sponsor</a>
+        <a href="dashboard-event.html" class="btn btn-primary" id="btn-to-dash">Preview Dashboard Event →</a>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  // Countdown timer simulation
+  let seconds = 23 * 3600 + 58 * 60 + 42;
+  const timerEl = document.getElementById('verify-timer');
+  const interval = setInterval(() => {
+    if (seconds <= 0) return;
+    seconds--;
+    const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+    const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    timerEl.textContent = `${h}:${m}:${s}`;
+  }, 1000);
+
+  function simulateVerified() {
+    clearInterval(interval);
+    const hero = document.getElementById('status-hero');
+    hero.classList.add('verified');
+    document.getElementById('hero-emoji').innerHTML = '<span class="kr-icon" data-icon="sparkles"></span>';
+    document.getElementById('hero-title').textContent = 'Akun Resmi Terverifikasi!';
+    document.getElementById('hero-desc').textContent = 'Selamat! Semua dokumen dan identitasmu telah lolos validasi admin Kridaya. Kamu sekarang bisa mengakses dashboard dan fitur matching.';
+    document.getElementById('countdown-box').innerHTML = '<span class="kr-icon" data-icon="checkCircle"></span> Disetujui oleh Admin Kridaya';
+    document.getElementById('countdown-box').style.color = '#15803D';
+
+    document.getElementById('nav-status-badge').className = 'badge badge-success';
+    document.getElementById('nav-status-badge').innerHTML = '<span class="kr-icon" data-icon="checkCircle"></span> Terverifikasi';
+    if (typeof renderKridayaIcons === 'function') renderKridayaIcons();
+
+    document.getElementById('v-dot-3').className = 'v-dot done';
+    document.getElementById('v-dot-3').textContent = '✓';
+    document.getElementById('v-line-3').classList.add('done');
+    document.getElementById('v-title-3').style.color = 'var(--gray-900)';
+
+    document.getElementById('v-dot-4').className = 'v-dot done';
+    document.getElementById('v-dot-4').textContent = '✓';
+    document.getElementById('v-title-4').style.color = 'var(--success)';
+
+    document.getElementById('doc-check-last').className = 'badge badge-success';
+    document.getElementById('doc-check-last').textContent = '✓ Valid';
+    document.getElementById('doc-check-sosmed').className = 'badge badge-success';
+    document.getElementById('doc-check-sosmed').textContent = '✓ Aktif & Valid';
+
+    document.getElementById('btn-to-dash').textContent = 'Masuk ke Dashboard →';
+  }
+</script>
+<script src="js/icons.js"></script>
+</body>
+</html>

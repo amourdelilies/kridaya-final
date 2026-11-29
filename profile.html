@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil, Pengaturan & Bantuan – Kridaya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .faq-item { border:1px solid var(--gray-200); border-radius:var(--radius-md); background:white; overflow:hidden; }
+    .faq-q { width:100%; text-align:left; padding:14px 18px; background:white; border:none; font-weight:700; font-size:0.9rem; color:var(--gray-900); display:flex; justify-content:space-between; align-items:center; }
+    .faq-q:hover { background:var(--gray-50); }
+    .faq-a { padding:0 18px 16px; font-size:0.85rem; color:var(--gray-600); line-height:1.7; display:none; }
+    .faq-item.open .faq-a { display:block; }
+    .doc-pill-row { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:var(--gray-50); border:1px solid var(--gray-100); border-radius:var(--radius-md); gap:12px; flex-wrap:wrap; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-brand"><img src="assets/logo-mark.png" alt="KriDaya" class="brand-logo-img" />KriDaya</div>
+  <div class="flex items-center gap-3">
+    <div class="badge badge-success">Terverifikasi</div>
+    <div class="avatar" id="top-avatar">AH</div>
+  </div>
+</nav>
+
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Menu Utama</div>
+    <a href="dashboard-event.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="home"></span></span> Dashboard</a>
+    <a href="search.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="search"></span></span> Cari Sponsor</a>
+    <a href="matching.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="target"></span></span> Sponsor Matching <span class="nav-badge">Baru</span></a>
+    <a href="chat.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="chat"></span></span> Chat & Deal</a>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Kerjasama</div>
+    <a href="milestone.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="clipboard"></span></span> Milestone</a>
+    <a href="report.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="chart"></span></span> Laporan Akhir</a>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Akun</div>
+    <a href="profile.html#profil" class="sidebar-nav-item active"><span class="nav-icon"><span class="kr-icon" data-icon="user"></span></span> Profil & Pengaturan</a>
+    <a href="profile.html#bantuan" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="help"></span></span> Pusat Bantuan</a>
+  </div>
+  <div class="sidebar-profile">
+    <div class="sidebar-profile-inner">
+      <div class="avatar">AH</div>
+      <div>
+        <div style="font-weight:700;font-size:0.875rem;">Alya Halimah</div>
+        <div style="font-size:0.75rem;">Pengelola Event</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="page-header-row">
+    <div>
+      <h2 style="color:var(--gray-900);">Akun, Pengaturan &amp; Bantuan</h2>
+      <p class="mt-1">Kelola identitas event, dokumen verifikasi, keamanan akun, paket langganan, dan pusat bantuan.</p>
+    </div>
+    <a href="verification.html" class="btn btn-outline btn-sm">Status Verifikasi</a>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs mb-6" style="width:fit-content;flex-wrap:wrap;">
+    <div class="tab-item active" id="nav-tab-profil" onclick="switchTab('profil')">Profil Saya</div>
+    <div class="tab-item" id="nav-tab-paket" onclick="switchTab('paket')">Paket &amp; Upgrade</div>
+    <div class="tab-item" id="nav-tab-pengaturan" onclick="switchTab('pengaturan')">Pengaturan</div>
+    <div class="tab-item" id="nav-tab-bantuan" onclick="switchTab('bantuan')">Bantuan &amp; FAQ</div>
+  </div>
+
+  <!-- TAB 1: PROFIL SAYA -->
+  <div id="tab-profil" style="display:flex;flex-direction:column;gap:20px;">
+    <div class="card">
+      <div class="card-header">
+        <h4 style="color:var(--gray-900);">Informasi Akun &amp; Identitas Event</h4>
+        <span class="badge badge-success">Terverifikasi Admin</span>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:18px;">
+        <div class="flex items-center gap-4 flex-wrap">
+          <div class="avatar avatar-xl" id="profile-avatar" style="overflow:hidden;">AH</div>
+          <div>
+            <div class="font-bold" style="color:var(--gray-900);">Alya Halimah</div>
+            <div class="text-xs text-muted">Ketua Panitia • TEDxCampus 2025 • Bergabung Nov 2025</div>
+            <div class="flex gap-2 mt-2">
+              <label class="btn btn-outline btn-sm" for="avatar-upload">Ganti Foto</label>
+              <input type="file" id="avatar-upload" accept="image/*" class="hidden" onchange="previewAvatar(this)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-2 gap-4">
+          <div class="form-group">
+            <label class="form-label">Nama Lengkap Penanggung Jawab</label>
+            <input type="text" class="form-control" id="pf-nama" value="Alya Halimah" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nama Event / Proker</label>
+            <input type="text" class="form-control" id="pf-event" value="TEDxCampus 2025" />
+          </div>
+        </div>
+
+        <div class="grid grid-2 gap-4">
+          <div class="form-group">
+            <label class="form-label">Kategori Event</label>
+            <select class="form-control form-select">
+              <option selected>Seminar</option>
+              <option>Webinar</option>
+              <option>Lomba / Kompetisi</option>
+              <option>Festival / Expo</option>
+              <option>Workshop</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Badan / Organisasi yang Menaungi</label>
+            <input type="text" class="form-control" value="BEM Universitas X" />
+          </div>
+        </div>
+
+        <div class="grid grid-2 gap-4">
+          <div class="form-group">
+            <label class="form-label">Provinsi / Lokasi Event</label>
+            <input type="text" class="form-control" value="Jawa Barat (Bandung)" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Target Jumlah Peserta</label>
+            <input type="number" class="form-control" value="500" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Deskripsi Event &amp; Target Audiens</label>
+          <textarea class="form-control" rows="3">Seminar inspiratif tahunan dengan target 500 peserta mahasiswa aktif usia 18–24 tahun dari 10+ universitas di Jawa Barat.</textarea>
+        </div>
+
+        <div class="grid grid-2 gap-4">
+          <div class="form-group">
+            <label class="form-label">No. WhatsApp Resmi</label>
+            <input type="tel" class="form-control" value="0812-3456-7890" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Resmi Event</label>
+            <input type="email" class="form-control" value="event@tedxcampus.id" />
+          </div>
+        </div>
+
+        <div class="grid grid-2 gap-4">
+          <div class="form-group">
+            <label class="form-label">Instagram</label>
+            <input type="text" class="form-control" value="@tedxcampus.bdg" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Website / LinkedIn</label>
+            <input type="text" class="form-control" value="https://tedxcampus.id" />
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="btn btn-primary" onclick="alert('Perubahan profil berhasil disimpan!')">Simpan Perubahan Profil</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dokumen Tersimpan -->
+    <div class="card">
+      <div class="card-header">
+        <h4 style="color:var(--gray-900);">Dokumen Event Tersimpan</h4>
+        <span class="text-xs text-muted">Tersimpan langsung di akun Kridaya tanpa perlu Google Drive</span>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="doc-pill-row">
+          <div>
+            <div class="font-semibold text-sm" style="color:var(--gray-900);">Surat Izin Kegiatan</div>
+            <div class="text-xs text-muted">Surat_Izin_TEDx2025.pdf • Terverifikasi</div>
+          </div>
+          <label class="btn btn-ghost btn-sm" for="doc-ganti-1">Perbarui</label>
+          <input type="file" id="doc-ganti-1" class="hidden" onchange="alert('Dokumen berhasil diperbarui!')" />
+        </div>
+        <div class="doc-pill-row">
+          <div>
+            <div class="font-semibold text-sm" style="color:var(--gray-900);">RAB &amp; Susunan Kepanitiaan</div>
+            <div class="text-xs text-muted">RAB_Kepanitiaan_2025.pdf • Terverifikasi</div>
+          </div>
+          <label class="btn btn-ghost btn-sm" for="doc-ganti-2">Perbarui</label>
+          <input type="file" id="doc-ganti-2" class="hidden" onchange="alert('Dokumen berhasil diperbarui!')" />
+        </div>
+        <div class="doc-pill-row">
+          <div>
+            <div class="font-semibold text-sm" style="color:var(--gray-900);">Proposal Sponsorship</div>
+            <div class="text-xs text-muted">Proposal_Sponsorship_TEDx2025.pdf • 2.4 MB</div>
+          </div>
+          <label class="btn btn-ghost btn-sm" for="doc-ganti-3">Perbarui</label>
+          <input type="file" id="doc-ganti-3" class="hidden" onchange="alert('Proposal berhasil diperbarui!')" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: PAKET & UPGRADE -->
+  <div id="tab-paket" class="hidden">
+    <div class="grid grid-2 gap-6">
+      <div class="card">
+        <div class="card-body">
+          <div class="badge badge-gray mb-3">Paket Saat Ini</div>
+          <h3 style="color:var(--gray-900);">Gratis — Rp 0</h3>
+          <p class="text-sm mt-2">Cocok untuk mencoba fitur dasar Kridaya.</p>
+          <ul style="display:flex;flex-direction:column;gap:8px;margin-top:16px;font-size:0.875rem;color:var(--gray-700);">
+            <li>✓ Top 5 sponsor per sesi matching</li>
+            <li>✓ Maks. 3 sesi matching / bulan</li>
+            <li>✓ Chat real-time, MoU editable &amp; QR TTD</li>
+            <li style="color:var(--gray-400);">✕ Laporan valuasi lanjutan</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="border:2px solid var(--primary);background:linear-gradient(135deg,var(--primary-50),white);">
+        <div class="card-body">
+          <div class="badge badge-secondary mb-3">Rekomendasi</div>
+          <h3 style="color:var(--primary);">Kridaya Pro — Rp 49.000/bln</h3>
+          <p class="text-sm mt-2">Buka potensi penuh pencarian sponsor untuk event besarmu.</p>
+          <ul style="display:flex;flex-direction:column;gap:8px;margin-top:16px;font-size:0.875rem;color:var(--gray-700);">
+            <li>✓ Tampilkan min. 20 sponsor per sesi matching</li>
+            <li>✓ Unlimited sesi matching setiap bulan</li>
+            <li>✓ Prioritas verifikasi &amp; badge Verified Pro</li>
+            <li>✓ Laporan valuasi &amp; ROI lengkap</li>
+          </ul>
+          <button class="btn btn-primary btn-full mt-6" onclick="alert('Mengarahkan ke halaman pembayaran Kridaya Pro...')">Upgrade ke Pro Sekarang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: PENGATURAN -->
+  <div id="tab-pengaturan" class="hidden" style="display:flex;flex-direction:column;gap:20px;">
+    <div class="card">
+      <div class="card-header">
+        <h4 style="color:var(--gray-900);">Preferensi Notifikasi &amp; Privasi</h4>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="checkbox-group">
+          <input type="checkbox" id="n1" checked />
+          <label for="n1" class="text-sm">Kirim notifikasi email saat ada sponsor yang match atau approve minat (batas 1×24 jam)</label>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="n2" checked />
+          <label for="n2" class="text-sm">Pengingat deadline milestone via WhatsApp (H-3 &amp; H-1)</label>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="n3" checked />
+          <label for="n3" class="text-sm">Wajibkan verifikasi OTP saat login dari perangkat baru</label>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="n4" checked />
+          <label for="n4" class="text-sm">Tampilkan profil event di direktori pencarian sponsor terverifikasi</label>
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="btn btn-primary btn-sm" onclick="alert('Preferensi notifikasi berhasil disimpan!')">Simpan Preferensi</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h4 style="color:var(--gray-900);">Keamanan &amp; Ubah Password</h4>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:14px;max-width:480px;">
+        <div class="form-group">
+          <label class="form-label">Password Saat Ini</label>
+          <input type="password" class="form-control" id="pw-old" placeholder="••••••••" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password Baru</label>
+          <input type="password" class="form-control" id="pw-new" placeholder="Min. 8 karakter" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Konfirmasi Password Baru</label>
+          <input type="password" class="form-control" id="pw-confirm" placeholder="Ulangi password baru" />
+        </div>
+        <div style="display:flex;gap:10px;justify-content:space-between;margin-top:6px;">
+          <button class="btn btn-primary" onclick="changePassword()">Perbarui Password</button>
+          <button class="btn btn-danger btn-sm" onclick="window.location='auth.html'">Keluar Akun</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: BANTUAN & FAQ -->
+  <div id="tab-bantuan" class="hidden" style="display:flex;flex-direction:column;gap:20px;">
+    <div class="card">
+      <div class="card-header">
+        <h4 style="color:var(--gray-900);">Pertanyaan yang Sering Diajukan (FAQ)</h4>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="faq-item open">
+          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+            <span>Berapa lama proses verifikasi akun event dan sponsor?</span><span>▾</span>
+          </button>
+          <div class="faq-a">Tim admin Kridaya melakukan pengecekan manual terhadap keaslian surat izin kegiatan, media sosial, serta legalitas NIB usaha maksimal dalam <strong>1×24 jam kerja</strong> untuk memastikan tidak ada akun fiktif.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+            <span>Apa bedanya menu Cari Sponsor dengan Sponsor Matching?</span><span>▾</span>
+          </button>
+          <div class="faq-a"><strong>Cari Sponsor</strong> digunakan untuk riset bebas seluruh direktori sponsor dan menyimpan incaran ke Wishlist. <strong>Sponsor Matching</strong> mencocokkan profil event dengan kriteria aktif sponsor (menampilkan skor kecocokan &amp; alasan cocok) lalu mengirim minat resmi yang dibatasi waktu approve 1×24 jam.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+            <span>Apakah isi template MoU bisa diubah sebelum ditandatangani?</span><span>▾</span>
+          </button>
+          <div class="faq-a">Ya. Di menu <strong>Chat &amp; Deal → Lihat MoU</strong>, klik tombol <strong>Edit Template MoU</strong> untuk menyesuaikan pasal atau nilai kerjasama sesuai hasil negosiasi, lalu simpan draft dan tandatangani menggunakan TTD QR/Barcode oleh kedua pihak.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+            <span>Bagaimana cara kerja penyimpanan bukti pemenuhan &amp; laporan akhir?</span><span>▾</span>
+          </button>
+          <div class="faq-a">Sponsor mengunggah logo/adlibs dan panitia event mengunggah foto dokumentasi langsung di menu <strong>Milestone</strong> (tersimpan aman di akun masing-masing tanpa perlu link Drive). Setelah semua selesai, sistem otomatis menghasilkan <strong>Laporan Akhir &amp; Valuasi Benefit</strong> yang bisa dicetak PDF atau dikirim via email.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h4 style="color:var(--gray-900);">Hubungi Tim Bantuan Kridaya</h4>
+        <span class="text-xs text-muted">Respons rata-rata &lt; 2 jam kerja</span>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:14px;max-width:600px;">
+        <div class="grid grid-2 gap-4">
+          <div class="form-group">
+            <label class="form-label">Kategori Kendala</label>
+            <select class="form-control form-select" id="help-topic">
+              <option>Verifikasi Akun &amp; Dokumen</option>
+              <option>Sponsor Matching &amp; Chat</option>
+              <option>MoU &amp; Milestone</option>
+              <option>Pembayaran / Upgrade Pro</option>
+              <option>Lainnya</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Balasan</label>
+            <input type="email" class="form-control" value="event@tedxcampus.id" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Detail Pertanyaan / Kendala</label>
+          <textarea class="form-control" id="help-msg" rows="3" placeholder="Jelaskan kendala yang kamu alami..."></textarea>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div class="text-xs text-muted">Atau email langsung ke <strong>support@kridaya.id</strong></div>
+          <button class="btn btn-primary" onclick="submitHelp()">Kirim Pesan Bantuan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const TABS = ['profil', 'paket', 'pengaturan', 'bantuan'];
+
+  function switchTab(name) {
+    TABS.forEach(t => {
+      document.getElementById('nav-tab-' + t).classList.toggle('active', t === name);
+      const panel = document.getElementById('tab-' + t);
+      panel.classList.toggle('hidden', t !== name);
+      if (t !== name) panel.style.display = 'none';
+      else panel.style.display = (t === 'paket') ? 'block' : 'flex';
+    });
+    history.replaceState(null, '', '#' + name);
+  }
+
+  function applyHashTab() {
+    const hash = (location.hash || '#profil').replace('#', '');
+    switchTab(TABS.includes(hash) ? hash : 'profil');
+  }
+  window.addEventListener('hashchange', applyHashTab);
+  applyHashTab();
+
+  function previewAvatar(input) {
+    if (!input.files || !input.files[0]) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('profile-avatar').innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;" />`;
+      document.getElementById('top-avatar').innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`;
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+
+  function changePassword() {
+    const oldPw = document.getElementById('pw-old').value;
+    const newPw = document.getElementById('pw-new').value;
+    const conf = document.getElementById('pw-confirm').value;
+    if (!oldPw || newPw.length < 8) { alert('Isi password lama dan password baru minimal 8 karakter.'); return; }
+    if (newPw !== conf) { alert('Konfirmasi password baru tidak cocok.'); return; }
+    alert('Password berhasil diperbarui!');
+    document.getElementById('pw-old').value = '';
+    document.getElementById('pw-new').value = '';
+    document.getElementById('pw-confirm').value = '';
+  }
+
+  function submitHelp() {
+    const msg = document.getElementById('help-msg').value.trim();
+    if (!msg) { alert('Tulis detail pertanyaan atau kendala terlebih dahulu.'); return; }
+    alert('Tiket bantuan #' + Math.floor(1000 + Math.random() * 9000) + ' berhasil dikirim! Tim Kridaya akan membalas ke emailmu.');
+    document.getElementById('help-msg').value = '';
+  }
+</script>
+<script src="js/icons.js"></script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sponsor Matching – Kridaya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .pref-panel { background:white; border-radius:var(--radius-xl); border:1px solid var(--gray-100); padding:28px; box-shadow:var(--shadow-sm); }
+    .match-results-panel { animation:slideUp 0.4s ease; }
+    .match-card-wrap { position:relative; }
+    .match-card-wrap:hover .match-actions { opacity:1; }
+    .match-actions { position:absolute; bottom:0; left:0; right:0; padding:12px; background:linear-gradient(to top, rgba(255,255,255,0.98), transparent); display:flex; gap:8px; opacity:0; transition:opacity 0.2s; border-radius:0 0 var(--radius-lg) var(--radius-lg); }
+    .match-card-inner { padding:16px; display:flex; flex-direction:column; gap:10px; height:100%; }
+    .tier-badge { position:absolute; top:10px; left:10px; }
+    .limit-warning { background:linear-gradient(135deg,#FFF1E6,#FEF9C3); border:1px solid var(--secondary); border-radius:var(--radius-lg); padding:16px 20px; display:flex; align-items:center; gap:14px; }
+    .submit-interest-modal { background:white; border-radius:var(--radius-xl); padding:28px; max-width:480px; }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="navbar-brand"><img src="assets/logo-mark.png" alt="KriDaya" class="brand-logo-img" />KriDaya</div>
+  <div class="flex items-center gap-3">
+    <div class="badge badge-success">Terverifikasi</div>
+    <div class="avatar">AH</div>
+  </div>
+</nav>
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Menu Utama</div>
+    <a href="dashboard-event.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="home"></span></span> Dashboard</a>
+    <a href="search.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="search"></span></span> Cari Sponsor</a>
+    <a href="matching.html" class="sidebar-nav-item active"><span class="nav-icon"><span class="kr-icon" data-icon="target"></span></span> Sponsor Matching</a>
+    <a href="chat.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="chat"></span></span> Chat & Deal <span class="nav-badge">2</span></a>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Kerjasama</div>
+    <a href="milestone.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="clipboard"></span></span> Milestone</a>
+    <a href="report.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="chart"></span></span> Laporan Akhir</a>
+  </div>
+  <div class="sidebar-profile">
+    <div class="sidebar-profile-inner">
+      <div class="avatar">AH</div>
+      <div>
+        <div style="font-weight:700;font-size:0.875rem;color:var(--gray-900);">Alya Halimah</div>
+        <div style="font-size:0.75rem;color:var(--gray-500);">Pengelola Event</div>
+      </div>
+    </div>
+  </div>
+</aside>
+<main class="main-content">
+
+  <!-- STEP A: Preferensi -->
+  <div id="pref-section">
+    <div class="page-header">
+      <h2 style="color:var(--gray-900);">Sponsor Matching</h2>
+      <p class="mt-1">Atur preferensimu, lalu sistem akan mencarikan 5 sponsor terbaik yang paling cocok.</p>
+    </div>
+
+    <!-- Limit warning (Free user) -->
+    <div class="limit-warning mb-6">
+      <div style="flex:1;">
+        <div style="font-weight:700;font-size:0.9rem;color:var(--gray-900);">Sisa 1 Matching Bulan Ini (Paket Gratis)</div>
+        <div style="font-size:0.8rem;color:var(--gray-600);">Paket Gratis: maks. 3 matching/bulan, tampil 5 sponsor per sesi. <a href="profile.html" class="text-primary font-semibold">Upgrade Pro</a> untuk matching unlimited + min. 20 sponsor.</div>
+      </div>
+      <a href="profile.html" class="btn btn-secondary btn-sm">Upgrade</a>
+    </div>
+
+    <div class="pref-panel">
+      <h4 style="color:var(--gray-900);margin-bottom:20px;">Preferensi Matching</h4>
+
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div>
+          <div style="font-size:0.8rem;font-weight:700;color:var(--gray-500);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em;">Kategori Usaha yang Diinginkan</div>
+          <div class="filter-chips" id="pref-cat">
+            <div class="chip" onclick="togglePref(this)">F&B</div>
+            <div class="chip" onclick="togglePref(this)">Fashion</div>
+            <div class="chip active" onclick="togglePref(this)">Teknologi</div>
+            <div class="chip" onclick="togglePref(this)">Pendidikan</div>
+            <div class="chip" onclick="togglePref(this)">Kecantikan</div>
+            <div class="chip" onclick="togglePref(this)">Olahraga</div>
+            <div class="chip active" onclick="togglePref(this)">Media</div>
+            <div class="chip" onclick="togglePref(this)">Keuangan</div>
+            <div class="chip" onclick="togglePref(this)">Semua Kategori</div>
+            <div class="chip" id="pref-cat-other-chip" onclick="toggleOtherCategory(this)">+ Lainnya</div>
+          </div>
+          <div id="pref-cat-other-wrap" class="hidden mt-3" style="max-width:360px;">
+            <input type="text" class="form-control" id="pref-cat-other-input" placeholder="Tulis kategori usaha lainnya (cth. Otomotif, Logistik)..." />
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:0.8rem;font-weight:700;color:var(--gray-500);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em;">Lokasi Sponsor (Provinsi)</div>
+          <select class="form-control form-select" id="matching-province-select" style="max-width:360px;">
+            <option value="Semua">Seluruh Indonesia (Semua Provinsi)</option>
+          </select>
+        </div>
+
+        <div>
+          <div style="font-size:0.8rem;font-weight:700;color:var(--gray-500);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em;">Jenis Sponsorship yang Dibutuhkan</div>
+          <div class="filter-chips">
+            <div class="chip active" onclick="togglePref(this)">Cash Sponsor</div>
+            <div class="chip active" onclick="togglePref(this)">Produk/Sampling</div>
+            <div class="chip" onclick="togglePref(this)">Branding/Iklan</div>
+            <div class="chip" onclick="togglePref(this)">Media Partner</div>
+            <div class="chip" onclick="togglePref(this)">Hadiah</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:0.8rem;font-weight:700;color:var(--gray-500);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em;">Skala Event</div>
+          <div class="filter-chips">
+            <div class="chip" onclick="togglePref(this)">Kampus Internal</div>
+            <div class="chip active" onclick="togglePref(this)">Kota/Regional</div>
+            <div class="chip" onclick="togglePref(this)">Nasional</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:28px;display:flex;justify-content:flex-end;gap:12px;">
+        <button class="btn btn-ghost btn-lg" onclick="resetPrefs()">Reset</button>
+        <button class="btn btn-primary btn-lg" onclick="runMatching()">
+          Lakukan Matching Sekarang →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP B: Hasil Matching -->
+  <div id="result-section" class="hidden match-results-panel">
+    <div class="page-header-row">
+      <div>
+        <h2 style="color:var(--gray-900);">Hasil Matching</h2>
+        <p class="mt-1">5 sponsor terbaik yang paling cocok dengan eventmu. Pilih yang kamu minati, lalu kirim minat sekaligus.</p>
+      </div>
+      <button class="btn btn-ghost" onclick="backToPrefs()">← Ubah Preferensi</button>
+    </div>
+
+    <div class="alert alert-info mb-6">
+      <span><span class="kr-icon" data-icon="sparkles"></span></span>
+      <span>Pilih satu atau lebih sponsor yang kamu minati, lalu klik <strong>Kirim Minat ke Sponsor Terpilih</strong>. Sponsor akan mendapat notifikasi dan punya waktu <strong>1×24 jam</strong> untuk menerima atau menolak. Jika keduanya menerima = <strong>Match!</strong> → chat dibuka.</span>
+    </div>
+
+    <!-- Match Score Legend -->
+    <div style="display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
+      <span style="font-size:0.8rem;font-weight:700;color:var(--gray-500);">Skor Kecocokan:</span>
+      <span class="match-score high">●  Tinggi (>80%)</span>
+      <span class="match-score medium">●  Sedang (60–80%)</span>
+      <span class="match-score low">●  Rendah (<60%)</span>
+    </div>
+
+    <!-- 5-card Grid -->
+    <div class="matching-grid" id="matchGrid">
+      <!-- Cards injected by JS -->
+    </div>
+
+    <!-- Selection Summary + Submit -->
+    <div id="submit-bar" style="margin-top:24px;background:white;border-radius:var(--radius-xl);padding:20px 24px;border:1px solid var(--gray-100);box-shadow:var(--shadow-md);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+      <div>
+        <div style="font-weight:700;color:var(--gray-900);" id="selection-label">Belum ada yang dipilih</div>
+        <div style="font-size:0.8rem;color:var(--gray-500);">Pilih sponsor yang ingin kamu ajukan minat</div>
+      </div>
+      <button class="btn btn-primary btn-lg" id="submit-interest-btn" disabled onclick="showSubmitConfirm()">
+        <span class="kr-icon" data-icon="mail"></span> Kirim Minat ke Sponsor Terpilih
+      </button>
+    </div>
+
+    <!-- Previous Matching Sessions -->
+    <div style="margin-top:28px;">
+      <h4 style="color:var(--gray-900);margin-bottom:14px;">Sesi Matching Sebelumnya</h4>
+      <div class="card">
+        <div class="card-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--gray-100);">
+            <div>
+              <div class="font-semibold text-sm" style="color:var(--gray-900);">Sesi #2 — 20 Nov 2025</div>
+              <div class="text-xs text-muted">5 sponsor • Kategori: F&B, Teknologi • Bandung</div>
+            </div>
+            <div class="flex gap-2">
+              <div class="badge badge-success">2 Match</div>
+              <div class="badge badge-gray">3 Ditolak</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;">
+            <div>
+              <div class="font-semibold text-sm" style="color:var(--gray-900);">Sesi #1 — 10 Nov 2025</div>
+              <div class="text-xs text-muted">5 sponsor • Kategori: Semua • Bandung</div>
+            </div>
+            <div class="flex gap-2">
+              <div class="badge badge-success">1 Match</div>
+              <div class="badge badge-gray">4 Belum Respons</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Submit Confirm Modal -->
+<div class="modal-overlay hidden" id="submit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h3 style="color:var(--gray-900);">Konfirmasi Pengiriman Minat</h3>
+        <p class="text-sm mt-1">Kamu akan mengirim minat ke sponsor-sponsor berikut:</p>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div id="confirm-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <div class="alert alert-info mt-4">
+        <span><span class="kr-icon" data-icon="clock"></span></span>
+        <span>Sponsor punya waktu <strong>1×24 jam</strong> untuk merespons. Kamu akan dapat notifikasi via email & WhatsApp.</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Batal</button>
+      <button class="btn btn-primary" onclick="submitInterest()"><span class="kr-icon" data-icon="checkCircle"></span> Kirim Minat Sekarang</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const matchData = [
+  { id:2, name:'TechSpace Co.', cat:'Teknologi', emoji:'<span class="kr-icon" data-icon="laptop"></span>', loc:'Jakarta', score:92, tier:'high', reason:'Aktif mencari event seminar IT/Tech mahasiswa (budget Q4 tersedia)', desc:'Fokus pada event tech & seminar IT. Sangat cocok dengan target peserta mahasiswamu.', bg:'#EDE9FE', types:['Cash Sponsor','Workshop'] },
+  { id:8, name:'PixelStudio Media', cat:'Media', emoji:'<span class="kr-icon" data-icon="film"></span>', loc:'Jakarta', score:88, tier:'high', reason:'Sedang membuka slot Media Partner untuk event skala regional', desc:'Media partner profesional. Bisa handle konten sosmed & dokumentasi eventmu.', bg:'#FEF3C7', types:['Media Partner','Konten'] },
+  { id:5, name:'EduBuku Press', cat:'Pendidikan', emoji:'<span class="kr-icon" data-icon="book"></span>', loc:'Surabaya', score:76, tier:'medium', reason:'Target audiens mahasiswa 18–24 tahun sesuai dengan profil eventmu', desc:'Penerbit terkemuka. Cocok untuk seminar dengan target mahasiswa yang akademis.', bg:'#DCFCE7', types:['Media Partner','Hadiah'] },
+  { id:1, name:'FoodNest Indonesia', cat:'F&B', emoji:'<span class="kr-icon" data-icon="package"></span>', loc:'Bandung', score:71, tier:'medium', reason:'Lokasi sama (Bandung) & aktif mensponsori acara kampus', desc:'Sponsor F&B lokal yang aktif di event kampus Bandung. Stand kopi gratis!', bg:'#FFF1E6', types:['Sampling','Stand'] },
+  { id:4, name:'BrewCo Nusantara', cat:'F&B', emoji:'<span class="kr-icon" data-icon="coffee"></span>', loc:'Bandung', score:65, tier:'medium', reason:'Berpengalaman di 20+ event mahasiswa wilayah Bandung', desc:'Kopi spesialti yang sudah berpengalaman 20+ kerjasama event mahasiswa.', bg:'#FEF3C7', types:['Sampling','Branding'] },
+];
+
+let selected = new Set();
+const wishlistIds = new Set(JSON.parse(localStorage.getItem('kridaya_wishlist') || '[]'));
+
+function renderMatchGrid() {
+  document.getElementById('matchGrid').innerHTML = matchData.map(s => {
+    const inWishlist = wishlistIds.has(s.id);
+    return `
+    <div class="match-card-wrap">
+      <div class="match-card ${selected.has(s.id)?'selected':''}" id="mcard-${s.id}" onclick="toggleSelect(${s.id})" style="cursor:pointer;border-radius:var(--radius-lg);overflow:hidden;border:2px solid ${selected.has(s.id)?'var(--primary)':'var(--gray-200)'};background:${selected.has(s.id)?'var(--primary-50)':'white'};transition:all 0.2s;">
+        <div class="match-card-inner">
+          <div class="tier-badge" style="position:relative;top:0;left:0;margin-bottom:4px;display:flex;gap:4px;flex-wrap:wrap;">
+            <span class="match-score ${s.tier}" style="font-size:0.7rem;"><span class="kr-icon" data-icon="zap"></span> ${s.score}%</span>
+            ${inWishlist ? '<span class="badge badge-secondary" style="font-size:0.65rem;"><span class="kr-icon" data-icon="bookmark"></span> Wishlist</span>' : ''}
+          </div>
+          <div class="match-check" style="position:static;width:24px;height:24px;border-radius:50%;border:2px solid ${selected.has(s.id)?'var(--primary)':'var(--gray-300)'};background:${selected.has(s.id)?'var(--primary)':'white'};display:flex;align-items:center;justify-content:center;font-size:0.8rem;color:white;margin-left:auto;margin-top:-28px;">
+            ${selected.has(s.id)?'✓':''}
+          </div>
+          <div style="text-align:center;padding:8px 0;">
+            <div style="font-size:2.2rem;margin-bottom:6px;">${s.emoji}</div>
+            <div style="font-weight:800;font-size:0.9rem;color:var(--gray-900);">${s.name}</div>
+            <div style="font-size:0.75rem;color:var(--gray-500);">${s.cat}</div>
+            <div style="font-size:0.72rem;color:var(--gray-400);"><span class="kr-icon" data-icon="pin"></span> ${s.loc}</div>
+          </div>
+          <div style="background:var(--gray-50);border-radius:8px;padding:8px;font-size:0.72rem;color:var(--primary-dark);line-height:1.4;text-align:center;">
+            <strong>Alasan Cocok:</strong> ${s.reason}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;">
+            ${s.types.map(t=>`<span class="badge badge-gray" style="font-size:0.65rem;">${t}</span>`).join('')}
+          </div>
+          <div style="border-top:1px solid var(--gray-100);padding-top:8px;text-align:center;font-size:0.75rem;font-weight:700;color:${selected.has(s.id)?'var(--primary)':'var(--gray-400)'};">
+            ${selected.has(s.id)?'✓ Dipilih':'Klik untuk pilih'}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;}).join('');
+  if (typeof renderKridayaIcons === 'function') renderKridayaIcons(document.getElementById('matchGrid'));
+}
+
+function toggleSelect(id) {
+  if(selected.has(id)) selected.delete(id);
+  else selected.add(id);
+  renderMatchGrid();
+  updateSubmitBar();
+}
+
+function updateSubmitBar() {
+  const n = selected.size;
+  const btn = document.getElementById('submit-interest-btn');
+  const label = document.getElementById('selection-label');
+  btn.disabled = n === 0;
+  label.textContent = n === 0 ? 'Belum ada yang dipilih' : `${n} sponsor dipilih — siap dikirim minat`;
+}
+
+function runMatching() {
+  document.getElementById('pref-section').classList.add('hidden');
+  document.getElementById('result-section').classList.remove('hidden');
+  selected.clear();
+  renderMatchGrid();
+  updateSubmitBar();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function backToPrefs() {
+  document.getElementById('result-section').classList.add('hidden');
+  document.getElementById('pref-section').classList.remove('hidden');
+}
+
+function togglePref(el) { el.classList.toggle('active'); }
+
+function toggleOtherCategory(el) {
+  el.classList.toggle('active');
+  const wrap = document.getElementById('pref-cat-other-wrap');
+  const isActive = el.classList.contains('active');
+  wrap.classList.toggle('hidden', !isActive);
+  if (isActive) {
+    document.getElementById('pref-cat-other-input').focus();
+  } else {
+    document.getElementById('pref-cat-other-input').value = '';
+  }
+}
+
+function resetPrefs() {
+  document.querySelectorAll('.chip.active').forEach(c => c.classList.remove('active'));
+  document.getElementById('pref-cat-other-wrap').classList.add('hidden');
+  document.getElementById('pref-cat-other-input').value = '';
+  document.getElementById('matching-province-select').value = 'Semua';
+}
+
+function showSubmitConfirm() {
+  const list = [...selected].map(id => matchData.find(s=>s.id===id));
+  document.getElementById('confirm-list').innerHTML = list.map(s => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--gray-50);border-radius:var(--radius-md);">
+      <span style="font-size:1.3rem;">${s.emoji}</span>
+      <div>
+        <div class="font-semibold text-sm" style="color:var(--gray-900);">${s.name}</div>
+        <div class="text-xs text-muted">${s.cat} • ${s.loc} • Skor: ${s.score}%</div>
+      </div>
+      <span class="match-score ${s.tier}" style="margin-left:auto;">${s.score}%</span>
+    </div>
+  `).join('');
+  document.getElementById('submit-modal').classList.remove('hidden');
+}
+
+function closeModal() { document.getElementById('submit-modal').classList.add('hidden'); }
+
+function submitInterest() {
+  closeModal();
+  document.getElementById('result-section').classList.add('hidden');
+  document.getElementById('pref-section').classList.remove('hidden');
+  // Show success state
+  const banner = document.createElement('div');
+  banner.className = 'alert alert-success mb-6 animate-slide-up';
+  banner.innerHTML = '<span class="kr-icon" data-icon="checkCircle"></span> Minat berhasil dikirim ke ' + selected.size + ' sponsor! Mereka akan merespons dalam 1×24 jam. Pantau di menu <a href="chat.html" class="font-semibold">Chat & Deal</a>.';
+  document.getElementById('pref-section').prepend(banner);
+  selected.clear();
+}
+</script>
+<script src="js/provinces.js"></script>
+<script>populateProvinceSelect('matching-province-select', 'Seluruh Indonesia (Semua Provinsi)');</script>
+<script src="js/icons.js"></script>
+</body>
+</html>

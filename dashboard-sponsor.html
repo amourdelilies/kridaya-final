@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Sponsor – Kridaya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .incoming-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--gray-100);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: var(--transition);
+    }
+    .incoming-card:hover { border-color: var(--primary-100); box-shadow: var(--shadow-md); }
+    .expire-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #A16207;
+      background: #FEF9C3;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <img src="assets/logo-mark.png" alt="KriDaya" class="brand-logo-img" />
+    KriDaya
+  </div>
+  <div class="flex items-center gap-3">
+    <div class="badge badge-success">NIB Terverifikasi</div>
+    <a href="dashboard-event.html" class="btn btn-ghost btn-sm">Switch ke POV Event</a>
+    <div class="dropdown">
+      <div class="flex items-center gap-2" style="cursor:pointer;" onclick="toggleDropdown(this)">
+        <div class="avatar" style="background:linear-gradient(135deg,#F97316,#EAB308);">FN</div>
+        <span style="font-size:0.875rem;font-weight:600;color:var(--gray-700);">FoodNest ID</span>
+        <span style="color:var(--gray-400);">▾</span>
+      </div>
+      <div class="dropdown-menu hidden">
+        <div class="dropdown-item" onclick="window.location='profile.html#profil'"><span class="kr-icon" data-icon="building"></span> Profil Usaha</div>
+        <div class="dropdown-item" onclick="window.location='profile.html#pengaturan'"><span class="kr-icon" data-icon="settings"></span> Pengaturan</div>
+        <div class="dropdown-item" onclick="window.location='profile.html#bantuan'"><span class="kr-icon" data-icon="help"></span> Bantuan</div>
+        <div style="height:1px;background:var(--gray-100);margin:4px 0;"></div>
+        <div class="dropdown-item danger" onclick="window.location='auth.html'"><span class="kr-icon" data-icon="logout"></span> Keluar</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Menu Sponsor</div>
+    <a href="dashboard-sponsor.html" class="sidebar-nav-item active"><span class="nav-icon"><span class="kr-icon" data-icon="home"></span></span> Dashboard</a>
+    <a href="search.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="search"></span></span> Cari Event</a>
+    <a href="matching.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="target"></span></span> Event Matching <span class="nav-badge">3</span></a>
+    <a href="chat.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="chat"></span></span> Chat & Deal <span class="nav-badge">2</span></a>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Kerjasama</div>
+    <a href="milestone.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="clipboard"></span></span> Pemenuhan Aset</a>
+    <a href="report.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="chart"></span></span> Laporan & ROI</a>
+  </div>
+  <div class="sidebar-profile">
+    <div class="sidebar-profile-inner">
+      <div class="avatar" style="background:linear-gradient(135deg,#F97316,#EAB308);">FN</div>
+      <div>
+        <div style="font-weight:700;font-size:0.875rem;color:var(--gray-900);">FoodNest Indonesia</div>
+        <div style="font-size:0.75rem;color:var(--gray-500);">Pihak Sponsor • F&B</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+  <!-- Welcome Banner -->
+  <div style="background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:var(--radius-xl);padding:28px 32px;color:white;margin-bottom:28px;">
+    <div style="font-size:0.8rem;font-weight:600;opacity:0.85;margin-bottom:6px;">Dashboard Pihak Sponsor</div>
+    <h3 style="color:white;margin-bottom:4px;">FoodNest Indonesia</h3>
+    <div style="opacity:0.9;font-size:0.9rem;margin-bottom:16px;">F&B • Jawa Barat • NIB: 1234567890123 (Legal Terdaftar)</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+      <a href="matching.html" class="btn btn-sm" style="background:var(--accent-lime);color:var(--primary);font-weight:700;">Cari Event Cocok</a>
+      <a href="milestone.html" class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:white;border:1.5px solid rgba(255,255,255,0.4);">Upload Aset Sponsor</a>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:white;border:1.5px solid rgba(255,255,255,0.4);margin-left:auto;" onclick="exportSponsorCSV()"><span class="kr-icon" data-icon="download"></span> Export Data (CSV)</button>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:white;border:1.5px solid rgba(255,255,255,0.4);" onclick="window.print()"><span class="kr-icon" data-icon="printer"></span> Cetak / PDF</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="grid grid-4 gap-4 mb-8">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#FFF1E6;"><span class="kr-icon" data-icon="mail"></span></div>
+      <div class="stat-value">3</div>
+      <div class="stat-label">Minat Event Masuk</div>
+      <div class="stat-change up">Butuh respons &lt;24 jam</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#DCFCE7;"><span class="kr-icon" data-icon="handshake"></span></div>
+      <div class="stat-value">2</div>
+      <div class="stat-label">Sponsorship Aktif</div>
+      <div class="stat-change up">TEDxCampus & FestMusik</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:var(--primary-50);"><span class="kr-icon" data-icon="users"></span></div>
+      <div class="stat-value">1.250+</div>
+      <div class="stat-label">Estimasi Brand Reach</div>
+      <div class="stat-change up">↑ 487 dari event terakhir</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#E0F2FE;"><span class="kr-icon" data-icon="trending"></span></div>
+      <div class="stat-value">2.23×</div>
+      <div class="stat-label">Rata-rata ROI</div>
+      <div class="stat-change up">↑ Sangat efisien</div>
+    </div>
+  </div>
+
+  <!-- Incoming Match Requests (1x24 jam approval) -->
+  <div class="mb-8">
+    <div class="flex justify-between items-center mb-4">
+      <div>
+        <h4 style="color:var(--gray-900);"><span class="kr-icon" data-icon="mail"></span> Permintaan Minat dari Event (Batas Approve 1×24 Jam)</h4>
+        <p class="text-xs text-muted mt-1">Notifikasi juga dikirim ke email. Approve untuk membuka fitur Chat & Deal.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-3 gap-4" id="incoming-requests">
+      <div class="incoming-card" id="req-1">
+        <div class="flex justify-between items-start">
+          <div class="flex items-center gap-3">
+            <div style="width:42px;height:42px;border-radius:10px;background:var(--primary-50);display:flex;align-items:center;justify-content:center;font-size:1.3rem;"><span class="kr-icon" data-icon="sparkles"></span></div>
+            <div>
+              <div class="font-bold text-sm" style="color:var(--gray-900);">TechnoFest ITB 2025</div>
+              <div class="text-xs text-muted">Festival • Bandung • 800 peserta</div>
+            </div>
+          </div>
+        </div>
+        <div class="expire-badge"><span class="kr-icon" data-icon="clock"></span> Sisa 18 jam untuk approve</div>
+        <p class="text-xs" style="color:var(--gray-600);line-height:1.5;">Membutuhkan sponsor F&B untuk booth kuliner & snack pembicara. Target mahasiswa teknik & umum.</p>
+        <div class="flex gap-2 mt-auto">
+          <button class="btn btn-primary btn-sm flex-1" onclick="respondReq('req-1', true, 'TechnoFest ITB 2025')">✓ Approve</button>
+          <button class="btn btn-ghost btn-sm" onclick="respondReq('req-1', false, 'TechnoFest ITB 2025')">✕ Tolak</button>
+        </div>
+      </div>
+
+      <div class="incoming-card" id="req-2">
+        <div class="flex justify-between items-start">
+          <div class="flex items-center gap-3">
+            <div style="width:42px;height:42px;border-radius:10px;background:#DCFCE7;display:flex;align-items:center;justify-content:center;font-size:1.3rem;"><span class="kr-icon" data-icon="award"></span></div>
+            <div>
+              <div class="font-bold text-sm" style="color:var(--gray-900);">Lomba Esai Nasional</div>
+              <div class="text-xs text-muted">Kompetisi • Online/Bandung • 400 peserta</div>
+            </div>
+          </div>
+        </div>
+        <div class="expire-badge"><span class="kr-icon" data-icon="clock"></span> Sisa 11 jam untuk approve</div>
+        <p class="text-xs" style="color:var(--gray-600);line-height:1.5;">Mengajukan paket Media Partner & voucher produk untuk pemenang lomba tingkat nasional.</p>
+        <div class="flex gap-2 mt-auto">
+          <button class="btn btn-primary btn-sm flex-1" onclick="respondReq('req-2', true, 'Lomba Esai Nasional')">✓ Approve</button>
+          <button class="btn btn-ghost btn-sm" onclick="respondReq('req-2', false, 'Lomba Esai Nasional')">✕ Tolak</button>
+        </div>
+      </div>
+
+      <div class="incoming-card" id="req-3">
+        <div class="flex justify-between items-start">
+          <div class="flex items-center gap-3">
+            <div style="width:42px;height:42px;border-radius:10px;background:#E0F2FE;display:flex;align-items:center;justify-content:center;font-size:1.3rem;"><span class="kr-icon" data-icon="mic"></span></div>
+            <div>
+              <div class="font-bold text-sm" style="color:var(--gray-900);">Campus Music Night</div>
+              <div class="text-xs text-muted">Konser • Bandung • 1.000 peserta</div>
+            </div>
+          </div>
+        </div>
+        <div class="expire-badge"><span class="kr-icon" data-icon="clock"></span> Sisa 5 jam untuk approve</div>
+        <p class="text-xs" style="color:var(--gray-600);line-height:1.5;">Mencari sponsor F&B utama untuk area tenant konser mahasiswa se-Bandung Raya.</p>
+        <div class="flex gap-2 mt-auto">
+          <button class="btn btn-primary btn-sm flex-1" onclick="respondReq('req-3', true, 'Campus Music Night')">✓ Approve</button>
+          <button class="btn btn-ghost btn-sm" onclick="respondReq('req-3', false, 'Campus Music Night')">✕ Tolak</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Sponsorships -->
+  <div class="card">
+    <div class="card-header">
+      <h4 style="color:var(--gray-900);">Sponsorship Berjalan</h4>
+      <a href="milestone.html" class="btn btn-ghost btn-sm">Kelola Milestone</a>
+    </div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--gray-50);border-radius:var(--radius-md);flex-wrap:wrap;gap:12px;">
+        <div class="flex items-center gap-3">
+          <div style="width:42px;height:42px;border-radius:10px;background:var(--primary-50);display:flex;align-items:center;justify-content:center;font-size:1.3rem;"><span class="kr-icon" data-icon="sparkles"></span></div>
+          <div>
+            <div class="font-bold text-sm" style="color:var(--gray-900);">TEDxCampus 2025</div>
+            <div class="text-xs text-muted">Seminar • 500 peserta • Nilai: Rp 3.000.000</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="badge badge-success">Aset Sponsor Terkirim ✓</span>
+          <a href="chat.html" class="btn btn-outline btn-sm"><span class="kr-icon" data-icon="chat"></span> Chat</a>
+          <a href="report.html" class="btn btn-primary btn-sm"><span class="kr-icon" data-icon="chart"></span> Valuasi</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  function toggleDropdown(el) {
+    el.parentElement.querySelector('.dropdown-menu').classList.toggle('hidden');
+  }
+
+  function exportSponsorCSV() {
+    const rows = [
+      ['RINGKASAN DASHBOARD SPONSOR - KRIDAYA'],
+      ['Usaha', 'FoodNest Indonesia'],
+      ['Tanggal Export', new Date().toLocaleDateString('id-ID')],
+      [],
+      ['Metrik', 'Jumlah', 'Keterangan'],
+      ['Minat Event Masuk', '3', 'Butuh respons <24 jam'],
+      ['Sponsorship Aktif', '2', 'TEDxCampus & FestMusik'],
+      ['Estimasi Brand Reach', '1250+', '+487 dari event terakhir'],
+      ['Rata-rata ROI', '2.23x', 'Sangat efisien']
+    ];
+    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Ringkasan_Dashboard_Sponsor_Kridaya.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function respondReq(cardId, approved, name) {
+    const card = document.getElementById(cardId);
+    if (approved) {
+      card.innerHTML = `
+        <div class="text-center" style="padding:20px 0;">
+          <div style="font-size:2rem;margin-bottom:8px;"><span class="kr-icon" data-icon="handshake"></span></div>
+          <div class="font-bold text-sm" style="color:var(--success);">Match dengan ${name}!</div>
+          <p class="text-xs text-muted mt-1">Fitur Chat & Deal sekarang terbuka.</p>
+          <a href="chat.html" class="btn btn-primary btn-sm mt-3">Buka Chat →</a>
+        </div>
+      `;
+    } else {
+      card.style.opacity = '0.5';
+      card.innerHTML = `
+        <div class="text-center" style="padding:20px 0;">
+          <div class="font-semibold text-sm text-muted">Permintaan ${name} ditolak</div>
+        </div>
+      `;
+    }
+  }
+</script>
+<script src="js/icons.js"></script>
+</body>
+</html>

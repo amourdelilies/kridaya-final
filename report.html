@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Akhir Kerjasama – Kridaya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .report-hero {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary), #0EA5E9);
+      border-radius: var(--radius-xl);
+      padding: 36px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+    .report-hero::after {
+      content: '<span class="kr-icon" data-icon="chart"></span>';
+      position: absolute;
+      right: 32px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 6rem;
+      opacity: 0.15;
+    }
+    .report-hero h2 { color: white; }
+    .report-hero p { color: rgba(255,255,255,0.8); }
+
+    .metric-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+    .metric-box {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      border: 1px solid var(--gray-100);
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+    }
+    .metric-box .val { font-size: 1.75rem; font-weight: 800; line-height: 1.1; }
+    .metric-box .lbl { font-size: 0.75rem; color: var(--gray-500); margin-top: 4px; font-weight: 500; }
+
+    .value-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--gray-100);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .value-card-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .value-card-header .party-logo {
+      width: 44px; height: 44px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+    .value-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--gray-50);
+      gap: 16px;
+    }
+    .value-item:last-child { border-bottom: none; }
+    .value-item .v-name { font-weight: 600; font-size: 0.9rem; color: var(--gray-800); }
+    .value-item .v-desc { font-size: 0.78rem; color: var(--gray-500); margin-top: 2px; }
+    .value-item .v-amount { font-weight: 800; font-size: 1rem; color: var(--primary); white-space: nowrap; }
+    .value-total {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      background: var(--primary-50);
+      border-top: 2px solid var(--primary-100);
+    }
+    .value-total .total-label { font-weight: 700; color: var(--primary); }
+    .value-total .total-amount { font-size: 1.3rem; font-weight: 800; color: var(--primary); }
+
+    .timeline-report {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .tl-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .tl-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 36px;
+    }
+    .tl-dot {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+      background: var(--success);
+      color: white;
+      flex-shrink: 0;
+    }
+    .tl-line {
+      width: 2px;
+      flex: 1;
+      min-height: 20px;
+      background: var(--gray-200);
+      margin: 2px 0;
+    }
+    .tl-line.done { background: var(--success); }
+    .tl-content {
+      flex: 1;
+      padding-bottom: 20px;
+    }
+
+    .rating-stars-row { display: flex; gap: 6px; font-size: 1.3rem; cursor: pointer; }
+    .star { opacity: 0.3; transition: opacity 0.1s; }
+    .star.active { opacity: 1; }
+
+    @media print {
+      .sidebar, .navbar, .no-print { display: none !important; }
+      .main-content { margin: 0 !important; padding: 20px !important; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-brand"><img src="assets/logo-mark.png" alt="KriDaya" class="brand-logo-img" />KriDaya</div>
+  <div class="flex items-center gap-3">
+    <div class="badge badge-success">Terverifikasi</div>
+    <div class="avatar">AH</div>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Menu Utama</div>
+    <a href="dashboard-event.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="home"></span></span> Dashboard</a>
+    <a href="search.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="search"></span></span> Cari Sponsor</a>
+    <a href="matching.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="target"></span></span> Sponsor Matching</a>
+    <a href="chat.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="chat"></span></span> Chat & Deal</a>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Kerjasama</div>
+    <a href="milestone.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="clipboard"></span></span> Milestone</a>
+    <a href="report.html" class="sidebar-nav-item active"><span class="nav-icon"><span class="kr-icon" data-icon="chart"></span></span> Laporan Akhir</a>
+  </div>
+  <div class="sidebar-profile">
+    <div class="sidebar-profile-inner">
+      <div class="avatar">AH</div>
+      <div>
+        <div style="font-weight:700;font-size:0.875rem;color:var(--gray-900);">Alya Halimah</div>
+        <div style="font-size:0.75rem;color:var(--gray-500);">Pengelola Event</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main-content">
+
+  <!-- Hero -->
+  <div class="report-hero">
+    <div class="badge" style="background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.3);margin-bottom:12px;"><span class="kr-icon" data-icon="chart"></span> Laporan Otomatis Kridaya</div>
+    <h2>Laporan Akhir Kerjasama Sponsorship</h2>
+    <p class="mt-2">TEDxCampus 2025 × FoodNest Indonesia · Periode: 23 Nov – 10 Des 2025</p>
+    <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;" class="no-print">
+      <button class="btn btn-sm" style="background:white;color:var(--primary);font-weight:700;" onclick="window.print()"><span class="kr-icon" data-icon="printer"></span> Cetak / PDF</button>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:white;border:1.5px solid rgba(255,255,255,0.4);" onclick="sendToEmail()"><span class="kr-icon" data-icon="mail"></span> Kirim ke Email</button>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:white;border:1.5px solid rgba(255,255,255,0.4);"><span class="kr-icon" data-icon="download"></span> Unduh .docx</button>
+    </div>
+  </div>
+
+  <!-- Alert: Kerjasama selesai -->
+  <div class="alert alert-success mb-6">
+    <span><span class="kr-icon" data-icon="sparkles"></span></span>
+    <span>Kerjasama dengan <strong>FoodNest Indonesia</strong> telah selesai dan dinilai <strong>berhasil</strong>. Semua milestone terpenuhi! Laporan ini tersimpan permanen di akunmu.</span>
+  </div>
+
+  <!-- Stat Metrics -->
+  <div class="metric-row">
+    <div class="metric-box">
+      <div class="val" style="color:var(--primary);">Rp 3 jt</div>
+      <div class="lbl">Nilai Sponsorship</div>
+    </div>
+    <div class="metric-box">
+      <div class="val" style="color:var(--success);">17 hari</div>
+      <div class="lbl">Durasi Kerjasama</div>
+    </div>
+    <div class="metric-box">
+      <div class="val" style="color:var(--secondary);">487</div>
+      <div class="lbl">Peserta Hadir</div>
+    </div>
+    <div class="metric-box">
+      <div class="val" style="color:var(--accent-teal);">4/4</div>
+      <div class="lbl">Milestone Selesai</div>
+    </div>
+  </div>
+
+  <!-- Two-column layout: Event vs Sponsor value -->
+  <div class="grid grid-2 gap-6 mb-6">
+
+    <!-- Value for Event -->
+    <div class="value-card">
+      <div class="value-card-header">
+        <div class="party-logo" style="background:var(--primary-50);"><span class="kr-icon" data-icon="sparkles"></span></div>
+        <div>
+          <div style="font-weight:800;color:var(--gray-900);">TEDxCampus 2025</div>
+          <div style="font-size:0.78rem;color:var(--gray-500);">Pengelola Event · Pihak Pertama</div>
+        </div>
+        <div class="badge badge-success" style="margin-left:auto;">Kewajiban 100% <span class="kr-icon" data-icon="checkCircle"></span></div>
+      </div>
+      <div>
+        <div class="value-item">
+          <div>
+            <div class="v-name"><span class="kr-icon" data-icon="dollar"></span> Dana Sponsorship Cash</div>
+            <div class="v-desc">Ditransfer 25 Nov 2025</div>
+          </div>
+          <div class="v-amount">Rp 2.000.000</div>
+        </div>
+        <div class="value-item">
+          <div>
+            <div class="v-name"><span class="kr-icon" data-icon="package"></span> Produk Sampling</div>
+            <div class="v-desc">FoodNest snack pack × 500 pcs</div>
+          </div>
+          <div class="v-amount">Rp 1.000.000</div>
+        </div>
+        <div class="value-item">
+          <div>
+            <div class="v-name"><span class="kr-icon" data-icon="camera"></span> Konten Media Sosial</div>
+            <div class="v-desc">Posting di IG & TikTok sponsor (est. reach 12k)</div>
+          </div>
+          <div class="v-amount">~Rp 1.200.000</div>
+        </div>
+        <div class="value-item">
+          <div>
+            <div class="v-name"><span class="kr-icon" data-icon="mic"></span> Brand Exposure di Acara</div>
+            <div class="v-desc">Logo di backdrop, banner, materi cetak (487 peserta)</div>
+          </div>
+          <div class="v-amount">~Rp 2.500.000</div>
+        </div>
+      </div>
+      <div class="value-total">
+        <div>
+          <div class="total-label">Total Benefit Diterima Event</div>
+          <div style="font-size:0.75rem;color:var(--primary);opacity:0.75;">Dana tunai + nilai produk & jasa</div>
+        </div>
+        <div class="total-amount">Rp 6.700.000</div>
+      </div>
+    </div>
+
+    <!-- Value for Sponsor -->
+    <div class="value-card">
+      <div class="value-card-header">
+        <div class="party-logo" style="background:#FFF1E6;"><span class="kr-icon" data-icon="package"></span></div>
+        <div>
+          <div style="font-weight:800;color:var(--gray-900);">FoodNest Indonesia</div>
+          <div style="font-size:0.78rem;color:var(--gray-500);">Pihak Sponsor · Pihak Kedua</div>
+        </div>
+        <div class="badge badge-success" style="margin-left:auto;">Kewajiban 100% <span class="kr-icon" data-icon="checkCircle"></span></div>
+      </div>
+      <div>
+        <div class="value-item">
+          <div>
+            <div class="v-name"><span class="kr-icon" data-icon="users"></span> Brand Reach (Peserta)</div>
+            <div class="v-desc">487 mahasiswa aktif usia 18–24 tahun</div>
+          </div>
+          <div class="v-amount">~Rp 2.435.000</div>
+        </div>
+        <div class="value-item">
+          <div>
+            <div class="v-name"><span class="kr-icon" data-icon="camera"></span> UGC & Konten Organik</div>
+            <div class="v-desc">Estimasi 150+ konten peserta, reach ~25k</div>
+          </div>
+          <div class="v-amount">~Rp 3.000.000</div>
+        </div>
+        <div class="value-item">
+          <div>
+            <div class="v-name"><span class="kr-icon" data-icon="chart"></span> Sampling Langsung</div>
+            <div class="v-desc">500 pcs produk, konversi est. 15% = 73 pelanggan baru</div>
+          </div>
+          <div class="v-amount">~Rp 1.825.000</div>
+        </div>
+        <div class="value-item">
+          <div>
+            <div class="v-name"><span class="kr-icon" data-icon="book"></span> Media Partner Coverage</div>
+            <div class="v-desc">Disebut di press release & media kampus</div>
+          </div>
+          <div class="v-amount">~Rp 500.000</div>
+        </div>
+      </div>
+      <div class="value-total">
+        <div>
+          <div class="total-label">Total Valuasi Benefit Sponsor</div>
+          <div style="font-size:0.75rem;color:var(--primary);opacity:0.75;">Estimasi nilai exposure & konversi</div>
+        </div>
+        <div class="total-amount">~Rp 7.760.000</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROI Summary -->
+  <div class="card mb-6">
+    <div class="card-header">
+      <h4 style="color:var(--gray-900);"><span class="kr-icon" data-icon="trending"></span> Ringkasan ROI & Efisiensi</h4>
+    </div>
+    <div class="card-body">
+      <div class="grid grid-3 gap-4">
+        <div style="text-align:center;padding:16px;background:var(--primary-50);border-radius:var(--radius-lg);">
+          <div style="font-size:2rem;font-weight:800;color:var(--primary);">2.23×</div>
+          <div style="font-size:0.8rem;color:var(--gray-600);margin-top:4px;">ROI Sponsor<br/>(Benefit ÷ Investasi)</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:#DCFCE7;border-radius:var(--radius-lg);">
+          <div style="font-size:2rem;font-weight:800;color:#15803D;">100%</div>
+          <div style="font-size:0.8rem;color:var(--gray-600);margin-top:4px;">Tingkat Pemenuhan<br/>Kewajiban Kedua Pihak</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:#FFF1E6;border-radius:var(--radius-lg);">
+          <div style="font-size:2rem;font-weight:800;color:var(--secondary);">Rp 6,13k</div>
+          <div style="font-size:0.8rem;color:var(--gray-600);margin-top:4px;">Cost per Reach<br/>(per peserta hadir)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timeline Kerjasama -->
+  <div class="card mb-6">
+    <div class="card-header">
+      <h4 style="color:var(--gray-900);"><span class="kr-icon" data-icon="calendar"></span> Timeline Kerjasama</h4>
+    </div>
+    <div class="card-body">
+      <div class="timeline-report">
+        <div class="tl-item">
+          <div class="tl-left">
+            <div class="tl-dot">✓</div>
+            <div class="tl-line done"></div>
+          </div>
+          <div class="tl-content">
+            <div style="font-weight:700;color:var(--gray-900);">Match & Chat Dibuka</div>
+            <div style="font-size:0.8rem;color:var(--gray-500);">20 November 2025 — Kedua pihak saling approve minat di Kridaya.</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left">
+            <div class="tl-dot">✓</div>
+            <div class="tl-line done"></div>
+          </div>
+          <div class="tl-content">
+            <div style="font-weight:700;color:var(--gray-900);">MoU Ditandatangani</div>
+            <div style="font-size:0.8rem;color:var(--gray-500);">23 November 2025 — Kerjasama resmi dimulai dengan nilai Rp 3.000.000.</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left">
+            <div class="tl-dot">✓</div>
+            <div class="tl-line done"></div>
+          </div>
+          <div class="tl-content">
+            <div style="font-weight:700;color:var(--gray-900);">Aset Sponsor Diserahkan</div>
+            <div style="font-size:0.8rem;color:var(--gray-500);">2 Desember 2025 — Logo, adlibs, dan produk sampling diterima oleh tim event.</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left">
+            <div class="tl-dot">✓</div>
+            <div class="tl-line done"></div>
+          </div>
+          <div class="tl-content">
+            <div style="font-weight:700;color:var(--gray-900);">Pemenuhan Kewajiban Dikonfirmasi</div>
+            <div style="font-size:0.8rem;color:var(--gray-500);">9 Desember 2025 — Semua bukti diunggah dan disetujui kedua pihak.</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left">
+            <div class="tl-dot" style="background:var(--primary);"><span class="kr-icon" data-icon="chart"></span></div>
+          </div>
+          <div class="tl-content" style="padding-bottom:0;">
+            <div style="font-weight:700;color:var(--primary);">Laporan Akhir Digenerate (Otomatis)</div>
+            <div style="font-size:0.8rem;color:var(--gray-500);">10 Desember 2025 — Kerjasama resmi berakhir dan laporan tersimpan.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mutual Review / Rating -->
+  <div class="card mb-6">
+    <div class="card-header">
+      <h4 style="color:var(--gray-900);"><span class="kr-icon" data-icon="star"></span> Penilaian Kerjasama</h4>
+      <span class="text-sm text-muted">Penilaian saling tersimpan & terlihat oleh publik</span>
+    </div>
+    <div class="card-body">
+      <div class="grid grid-2 gap-6">
+        <!-- Event rates sponsor -->
+        <div>
+          <div style="font-weight:700;font-size:0.875rem;color:var(--gray-900);margin-bottom:10px;">Penilaianmu untuk FoodNest Indonesia</div>
+          <div class="rating-stars-row mb-3" id="star-row-1" onclick="rateThis(event, 'star-row-1', 'rating1')">
+            <span class="star active"><span class="kr-icon" data-icon="star"></span></span><span class="star active"><span class="kr-icon" data-icon="star"></span></span><span class="star active"><span class="kr-icon" data-icon="star"></span></span><span class="star active"><span class="kr-icon" data-icon="star"></span></span><span class="star active"><span class="kr-icon" data-icon="star"></span></span>
+          </div>
+          <input type="hidden" id="rating1" value="5" />
+          <div class="form-group">
+            <textarea class="form-control" rows="3" placeholder="Ceritakan pengalamanmu bekerja sama dengan sponsor ini...">FoodNest sangat profesional dan responsif. Semua kewajiban dipenuhi tepat waktu. Sangat direkomendasikan untuk event mahasiswa!</textarea>
+          </div>
+          <button class="btn btn-primary btn-sm mt-2"><span class="kr-icon" data-icon="save"></span> Simpan Penilaian</button>
+        </div>
+        <!-- Sponsor rates event -->
+        <div>
+          <div style="font-weight:700;font-size:0.875rem;color:var(--gray-900);margin-bottom:10px;">Penilaian FoodNest untuk Eventmu</div>
+          <div style="display:flex;gap:4px;margin-bottom:10px;font-size:1.3rem;">
+            <span><span class="kr-icon" data-icon="star"></span></span><span><span class="kr-icon" data-icon="star"></span></span><span><span class="kr-icon" data-icon="star"></span></span><span><span class="kr-icon" data-icon="star"></span></span><span style="opacity:0.3;"><span class="kr-icon" data-icon="star"></span></span>
+          </div>
+          <div style="background:var(--gray-50);border-radius:var(--radius-md);padding:14px;font-size:0.875rem;color:var(--gray-700);font-style:italic;border-left:3px solid var(--primary);">
+            "Tim event sangat koordinatif dan terbuka. Proses kerjasama berjalan lancar. Kami akan dengan senang hati bekerja sama lagi di event berikutnya!"
+          </div>
+          <div style="font-size:0.75rem;color:var(--gray-400);margin-top:8px;">— Budi Santoso, FoodNest Indonesia · 10 Des 2025</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA: Mulai kerjasama baru -->
+  <div style="background:linear-gradient(135deg,var(--primary-50),#E0F2FE);border-radius:var(--radius-xl);padding:28px;border:1px solid var(--primary-100);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+    <div>
+      <h4 style="color:var(--gray-900);"><span class="kr-icon" data-icon="rocket"></span> Siap Kerjasama Berikutnya?</h4>
+      <p class="text-sm mt-1">Gunakan riwayat kerjasama yang baik ini sebagai portofolio untuk menarik lebih banyak sponsor!</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a href="matching.html" class="btn btn-primary"><span class="kr-icon" data-icon="target"></span> Mulai Matching Baru</a>
+      <a href="search.html" class="btn btn-outline"><span class="kr-icon" data-icon="search"></span> Cari Sponsor</a>
+    </div>
+  </div>
+
+</main>
+
+<!-- Email confirm modal -->
+<div class="modal-overlay hidden" id="email-modal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header">
+      <h3 style="color:var(--gray-900);"><span class="kr-icon" data-icon="mail"></span> Kirim Laporan ke Email</h3>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Kirim ke</label>
+        <input type="email" class="form-control" value="alya.halimah@email.com" />
+      </div>
+      <div class="form-group mt-3">
+        <label class="form-label">CC (opsional)</label>
+        <input type="email" class="form-control" placeholder="email@lain.com" />
+      </div>
+      <div class="checkbox-group mt-3">
+        <input type="checkbox" id="cc-sponsor" checked />
+        <label for="cc-sponsor" style="font-size:0.875rem;color:var(--gray-700);">CC ke sponsor (sponsor@foodnest.id)</label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('email-modal').classList.add('hidden')">Batal</button>
+      <button class="btn btn-primary" onclick="document.getElementById('email-modal').classList.add('hidden');alert('Laporan berhasil dikirim!')">Kirim</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function sendToEmail() {
+    document.getElementById('email-modal').classList.remove('hidden');
+  }
+
+  function rateThis(e, rowId, inputId) {
+    const stars = document.querySelectorAll('#' + rowId + ' .star');
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const starW = rect.width / 5;
+    const rating = Math.ceil(x / starW);
+    document.getElementById(inputId).value = rating;
+    stars.forEach((s, i) => s.classList.toggle('active', i < rating));
+  }
+</script>
+<script src="js/icons.js"></script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Milestone Kerjasama – Kridaya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .ms-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--gray-100);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+    .ms-card-header {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .ms-step {
+      display: flex;
+      gap: 0;
+      align-items: flex-start;
+    }
+    .ms-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 48px;
+      flex-shrink: 0;
+    }
+    .ms-dot {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      border: 3px solid white;
+      box-shadow: var(--shadow-sm);
+    }
+    .ms-dot.done { background: var(--success); color: white; }
+    .ms-dot.active { background: var(--primary); color: white; box-shadow: var(--shadow-primary); }
+    .ms-dot.pending { background: var(--gray-100); color: var(--gray-400); }
+    .ms-dot.overdue { background: var(--danger); color: white; }
+    .ms-line { width: 2px; flex: 1; min-height: 32px; margin: 2px 0; }
+    .ms-line.done { background: var(--success); }
+    .ms-line.pending { background: var(--gray-200); }
+    .ms-content {
+      flex: 1;
+      padding: 0 0 28px 20px;
+    }
+    .ms-content-card {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-100);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 10px;
+    }
+    .upload-slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: white;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--gray-200);
+      margin-top: 8px;
+      transition: var(--transition);
+    }
+    .upload-slot.uploaded { border-color: var(--success); background: #DCFCE7; }
+    .upload-slot.overdue { border-color: var(--danger); background: #FEE2E2; }
+    .deadline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .deadline-pill.safe { background: #DCFCE7; color: #15803D; }
+    .deadline-pill.warning { background: #FEF9C3; color: #A16207; }
+    .deadline-pill.overdue { background: #FEE2E2; color: #DC2626; }
+    .partnership-tab {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .p-tab {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: var(--transition);
+      border: 2px solid var(--gray-200);
+      background: white;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--gray-600);
+    }
+    .p-tab.active { border-color: var(--primary); color: var(--primary); background: var(--primary-50); }
+    .p-tab:hover:not(.active) { border-color: var(--gray-300); }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-brand"><img src="assets/logo-mark.png" alt="KriDaya" class="brand-logo-img" />KriDaya</div>
+  <div class="flex items-center gap-3">
+    <div class="badge badge-success">Terverifikasi</div>
+    <div class="avatar">AH</div>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Menu Utama</div>
+    <a href="dashboard-event.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="home"></span></span> Dashboard</a>
+    <a href="search.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="search"></span></span> Cari Sponsor</a>
+    <a href="matching.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="target"></span></span> Sponsor Matching</a>
+    <a href="chat.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="chat"></span></span> Chat & Deal <span class="nav-badge">2</span></a>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Kerjasama</div>
+    <a href="milestone.html" class="sidebar-nav-item active"><span class="nav-icon"><span class="kr-icon" data-icon="clipboard"></span></span> Milestone</a>
+    <a href="report.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="chart"></span></span> Laporan Akhir</a>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Akun</div>
+    <a href="profile.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="user"></span></span> Profil & Event</a>
+    <a href="profile.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="settings"></span></span> Pengaturan</a>
+  </div>
+  <div class="sidebar-profile">
+    <div class="sidebar-profile-inner">
+      <div class="avatar">AH</div>
+      <div>
+        <div style="font-weight:700;font-size:0.875rem;color:var(--gray-900);">Alya Halimah</div>
+        <div style="font-size:0.75rem;color:var(--gray-500);">Pengelola Event</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main-content">
+
+  <div class="page-header-row">
+    <div>
+      <h2 style="color:var(--gray-900);">Milestone Kerjasama</h2>
+      <p class="mt-1">Pantau dan penuhi setiap tahap kerjasama sponsorship. Semua tersimpan rapi di Kridaya.</p>
+    </div>
+    <a href="report.html" class="btn btn-outline"><span class="kr-icon" data-icon="chart"></span> Laporan Akhir</a>
+  </div>
+
+  <!-- Partnership Tabs -->
+  <div class="partnership-tab">
+    <div class="p-tab active" onclick="switchPartner(this, 0)">
+      <span style="font-size:1.2rem;"><span class="kr-icon" data-icon="package"></span></span>
+      <div>
+        <div>FoodNest Indonesia</div>
+        <div class="badge badge-success" style="margin-top:2px;">MoU Signed</div>
+      </div>
+    </div>
+    <div class="p-tab" onclick="switchPartner(this, 1)">
+      <span style="font-size:1.2rem;"><span class="kr-icon" data-icon="laptop"></span></span>
+      <div>
+        <div>TechSpace Co.</div>
+        <div class="badge badge-warning" style="margin-top:2px;">Negosiasi</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARTNERSHIP 1: FoodNest -->
+  <div id="partner-0">
+
+    <!-- Summary bar -->
+    <div style="background:white;border-radius:var(--radius-xl);padding:20px 24px;border:1px solid var(--gray-100);box-shadow:var(--shadow-sm);margin-bottom:24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="width:48px;height:48px;border-radius:var(--radius-md);background:#FFF1E6;display:flex;align-items:center;justify-content:center;font-size:1.5rem;"><span class="kr-icon" data-icon="package"></span></div>
+        <div>
+          <div style="font-weight:800;color:var(--gray-900);">FoodNest Indonesia</div>
+          <div style="font-size:0.8rem;color:var(--gray-500);">MoU signed 23 Nov 2025 · Deadline 10 Des 2025</div>
+        </div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+        <div style="text-align:center;">
+          <div style="font-size:1.5rem;font-weight:800;color:var(--primary);">2/4</div>
+          <div style="font-size:0.72rem;color:var(--gray-500);">Milestone Selesai</div>
+        </div>
+        <div style="width:120px;">
+          <div style="font-size:0.72rem;color:var(--gray-500);margin-bottom:4px;">Progress</div>
+          <div class="progress"><div class="progress-bar" style="width:50%"></div></div>
+          <div style="font-size:0.7rem;color:var(--gray-500);margin-top:3px;">50%</div>
+        </div>
+        <div class="deadline-pill warning"><span class="kr-icon" data-icon="clock"></span> 12 hari tersisa</div>
+      </div>
+    </div>
+
+    <!-- Milestone Timeline -->
+    <div class="ms-card">
+      <div class="ms-card-header">
+        <h4 style="color:var(--gray-900);">Tahapan Pemenuhan Kerjasama</h4>
+        <div class="flex gap-2">
+          <span class="badge badge-success">2 Selesai</span>
+          <span class="badge badge-primary">1 Berjalan</span>
+          <span class="badge badge-gray">1 Belum</span>
+        </div>
+      </div>
+      <div style="padding:28px 24px;">
+
+        <!-- STEP 1: MoU -->
+        <div class="ms-step">
+          <div class="ms-left">
+            <div class="ms-dot done">✓</div>
+            <div class="ms-line done"></div>
+          </div>
+          <div class="ms-content">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h4 style="color:var(--gray-900);">Penandatanganan MoU</h4>
+              <span class="badge badge-success"><span class="kr-icon" data-icon="checkCircle"></span> Selesai</span>
+              <span class="deadline-pill safe">23 Nov 2025</span>
+            </div>
+            <p class="text-sm mt-1">Kedua pihak telah menandatangani Memorandum of Understanding secara digital di platform Kridaya.</p>
+            <div class="ms-content-card">
+              <div class="upload-slot uploaded">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span style="font-size:1.2rem;"><span class="kr-icon" data-icon="file"></span></span>
+                  <div>
+                    <div class="font-semibold text-sm" style="color:#15803D;">MoU_FoodNest_TEDxCampus2025.pdf</div>
+                    <div class="text-xs" style="color:#16A34A;">Ditandatangani — 23 Nov 2025, 14:15</div>
+                  </div>
+                </div>
+                <button class="btn btn-success btn-sm"><span class="kr-icon" data-icon="download"></span> Unduh</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Penyerahan Aset Sponsor -->
+        <div class="ms-step">
+          <div class="ms-left">
+            <div class="ms-dot done">✓</div>
+            <div class="ms-line done"></div>
+          </div>
+          <div class="ms-content">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h4 style="color:var(--gray-900);">Penyerahan Aset Sponsor</h4>
+              <span class="badge badge-success"><span class="kr-icon" data-icon="checkCircle"></span> Selesai</span>
+              <span class="deadline-pill safe">5 Des 2025</span>
+            </div>
+            <p class="text-sm mt-1">Sponsor menyerahkan semua aset yang dibutuhkan oleh tim event (logo, adlibs, materi branding, produk).</p>
+            <div class="ms-content-card">
+              <div style="font-size:0.75rem;font-weight:700;color:var(--gray-400);margin-bottom:8px;">DARI SPONSOR (FoodNest)</div>
+              <div class="upload-slot uploaded">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span style="font-size:1.2rem;"><span class="kr-icon" data-icon="image"></span></span>
+                  <div>
+                    <div class="font-semibold text-sm" style="color:#15803D;">Logo_FoodNest_HiRes.zip</div>
+                    <div class="text-xs" style="color:#16A34A;">Diterima — 2 Des 2025 · 15.4 MB</div>
+                  </div>
+                </div>
+                <button class="btn btn-success btn-sm"><span class="kr-icon" data-icon="download"></span> Unduh</button>
+              </div>
+              <div class="upload-slot uploaded" style="margin-top:0;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span style="font-size:1.2rem;"><span class="kr-icon" data-icon="file"></span></span>
+                  <div>
+                    <div class="font-semibold text-sm" style="color:#15803D;">Adlibs_FoodNest.docx</div>
+                    <div class="text-xs" style="color:#16A34A;">Diterima — 2 Des 2025 · 45 KB</div>
+                  </div>
+                </div>
+                <button class="btn btn-success btn-sm"><span class="kr-icon" data-icon="download"></span> Unduh</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Pemenuhan Kewajiban Event (ACTIVE) -->
+        <div class="ms-step">
+          <div class="ms-left">
+            <div class="ms-dot active">3</div>
+            <div class="ms-line pending"></div>
+          </div>
+          <div class="ms-content">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h4 style="color:var(--gray-900);">Pemenuhan Kewajiban Event</h4>
+              <span class="badge badge-primary"><span class="kr-icon" data-icon="clock"></span> Berjalan</span>
+              <span class="deadline-pill warning"><span class="kr-icon" data-icon="clock"></span> Deadline: 10 Des 2025</span>
+            </div>
+            <p class="text-sm mt-1">Pihak event mengunggah bukti pemenuhan kewajiban: logo sponsor sudah terpasang di semua materi, dokumentasi stand, dsb.</p>
+            <div class="ms-content-card">
+              <div style="font-size:0.75rem;font-weight:700;color:var(--gray-400);margin-bottom:10px;">BUKTI PEMENUHAN (dari Event)</div>
+
+              <div class="upload-slot uploaded">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span style="font-size:1.2rem;"><span class="kr-icon" data-icon="camera"></span></span>
+                  <div>
+                    <div class="font-semibold text-sm" style="color:#15803D;">Poster_dengan_logo_FoodNest.jpg</div>
+                    <div class="text-xs" style="color:#16A34A;">Diunggah — 3 Des 2025 · 2.1 MB</div>
+                  </div>
+                </div>
+                <button class="btn btn-success btn-sm">✓ Sudah</button>
+              </div>
+
+              <div class="upload-slot" style="margin-top:0;border-style:dashed;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span style="font-size:1.2rem;"><span class="kr-icon" data-icon="mic"></span></span>
+                  <div>
+                    <div class="font-semibold text-sm" style="color:var(--gray-700);">Dokumentasi Adlibs di Acara</div>
+                    <div class="text-xs text-muted">Video/foto — belum diunggah</div>
+                  </div>
+                </div>
+                <label class="btn btn-primary btn-sm" for="upload-adlibs">Upload</label>
+                <input type="file" id="upload-adlibs" class="hidden" onchange="markUploaded(this, 'adlibs-slot')" />
+              </div>
+
+              <div class="upload-slot" style="margin-top:0;border-style:dashed;" id="sampling-slot">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span style="font-size:1.2rem;"><span class="kr-icon" data-icon="package"></span></span>
+                  <div>
+                    <div class="font-semibold text-sm" style="color:var(--gray-700);">Dokumentasi Distribusi Sampling</div>
+                    <div class="text-xs text-muted">Foto — belum diunggah</div>
+                  </div>
+                </div>
+                <label class="btn btn-primary btn-sm" for="upload-sampling">Upload</label>
+                <input type="file" id="upload-sampling" class="hidden" onchange="markUploaded(this, 'sampling-slot')" />
+              </div>
+
+              <div class="upload-slot" style="margin-top:0;border-style:dashed;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span style="font-size:1.2rem;"><span class="kr-icon" data-icon="building"></span></span>
+                  <div>
+                    <div class="font-semibold text-sm" style="color:var(--gray-700);">Foto Booth/Stand Sponsor</div>
+                    <div class="text-xs text-muted">Foto — belum diunggah</div>
+                  </div>
+                </div>
+                <label class="btn btn-primary btn-sm" for="upload-booth">Upload</label>
+                <input type="file" id="upload-booth" class="hidden" onchange="markUploaded(this, 'booth-slot')" />
+              </div>
+
+              <button class="btn btn-primary btn-full mt-4" onclick="submitFulfillment()">
+                <span class="kr-icon" data-icon="upload"></span> Submit Pemenuhan ke Sponsor
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: Penutupan & Laporan -->
+        <div class="ms-step">
+          <div class="ms-left">
+            <div class="ms-dot pending">4</div>
+          </div>
+          <div class="ms-content" style="padding-bottom:0;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h4 style="color:var(--gray-400);">Penutupan & Generate Laporan</h4>
+              <span class="badge badge-gray">Belum</span>
+              <span class="deadline-pill safe">Setelah event selesai</span>
+            </div>
+            <p class="text-sm mt-1" style="color:var(--gray-400);">Setelah semua milestone terpenuhi, sistem akan auto-generate Laporan Akhir Kerjasama dengan valuasi benefit kedua pihak.</p>
+            <div class="ms-content-card" style="opacity:0.5;pointer-events:none;">
+              <button class="btn btn-primary btn-full" disabled><span class="kr-icon" data-icon="chart"></span> Generate Laporan Akhir</button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /padding -->
+    </div><!-- /ms-card -->
+
+    <!-- Action row -->
+    <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;">
+      <a href="chat.html" class="btn btn-outline"><span class="kr-icon" data-icon="chat"></span> Chat dengan FoodNest</a>
+      <button class="btn btn-ghost" onclick="document.getElementById('mou-modal').classList.remove('hidden')"><span class="kr-icon" data-icon="file"></span> Lihat MoU</button>
+      <button class="btn btn-ghost"><span class="kr-icon" data-icon="mail"></span> Kirim Ringkasan ke Email</button>
+      <button class="btn btn-danger btn-sm" style="margin-left:auto;" onclick="confirmEndCollab()"><span class="kr-icon" data-icon="alert"></span> Akhiri Kerjasama</button>
+    </div>
+
+  </div><!-- /partner-0 -->
+
+  <!-- PARTNERSHIP 2: TechSpace (locked, still negotiating) -->
+  <div id="partner-1" class="hidden">
+    <div class="empty-state" style="background:white;border-radius:var(--radius-xl);border:1px solid var(--gray-100);">
+      <div class="empty-icon"><span class="kr-icon" data-icon="chat"></span></div>
+      <h3 style="color:var(--gray-900);">Masih dalam Negosiasi</h3>
+      <p class="mt-2" style="max-width:360px;">Kerjasama dengan TechSpace Co. belum mencapai tahap MoU. Lanjutkan negosiasi di Chat terlebih dahulu.</p>
+      <a href="chat.html" class="btn btn-primary mt-4">Lanjut ke Chat →</a>
+    </div>
+  </div>
+
+</main>
+
+<!-- MoU Modal (copy from chat.html) -->
+<div class="modal-overlay hidden" id="mou-modal">
+  <div class="modal" style="max-width:580px;">
+    <div class="modal-header">
+      <div>
+        <h3 style="color:var(--gray-900);"><span class="kr-icon" data-icon="file"></span> MoU — FoodNest Indonesia</h3>
+        <div class="badge badge-success mt-2"><span class="kr-icon" data-icon="checkCircle"></span> Ditandatangani — 23 Nov 2025</div>
+      </div>
+      <button class="btn-icon" onclick="document.getElementById('mou-modal').classList.add('hidden')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--gray-50);border-radius:var(--radius-md);padding:20px;border:1px solid var(--gray-200);font-size:0.84rem;line-height:1.9;color:var(--gray-700);">
+        <div style="text-align:center;margin-bottom:16px;">
+          <div style="font-weight:800;font-size:1rem;color:var(--gray-900);">MEMORANDUM OF UNDERSTANDING</div>
+          <div>Kerjasama Sponsorship Event</div>
+          <div style="color:var(--gray-400);font-size:0.76rem;">No. MOU/KRIDAYA/2025/001</div>
+        </div>
+        <p><strong>Pihak Pertama:</strong> TEDxCampus 2025 — BEM Universitas X, Bandung.</p>
+        <p style="margin-top:8px;"><strong>Pihak Kedua:</strong> FoodNest Indonesia, Bandung.</p>
+        <p style="margin-top:8px;"><strong>Pasal 1:</strong> FoodNest menjadi Sponsor Gold dengan nilai <strong>Rp 3.000.000</strong> (cash + sampling).</p>
+        <p style="margin-top:8px;"><strong>Pasal 2:</strong> Kewajiban Event: logo di semua materi, 1 booth, adlibs setiap sesi.</p>
+        <p style="margin-top:8px;"><strong>Pasal 3:</strong> Kewajiban Sponsor: serahkan logo, materi, produk sampling maks. 5 Des 2025.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;text-align:center;">
+          <div style="border:1px dashed var(--gray-300);border-radius:var(--radius-md);padding:12px;">
+            <div style="font-size:0.72rem;color:var(--gray-400);">Pihak Pertama</div>
+            <div style="font-weight:700;color:var(--success);"><span class="kr-icon" data-icon="checkCircle"></span> Alya Halimah</div>
+            <div style="font-size:0.7rem;color:var(--gray-400);">23 Nov 2025</div>
+          </div>
+          <div style="border:1px dashed var(--gray-300);border-radius:var(--radius-md);padding:12px;">
+            <div style="font-size:0.72rem;color:var(--gray-400);">Pihak Kedua</div>
+            <div style="font-weight:700;color:var(--success);"><span class="kr-icon" data-icon="checkCircle"></span> Budi Santoso</div>
+            <div style="font-size:0.7rem;color:var(--gray-400);">23 Nov 2025</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('mou-modal').classList.add('hidden')">Tutup</button>
+      <button class="btn btn-primary"><span class="kr-icon" data-icon="download"></span> Unduh PDF</button>
+      <button class="btn btn-outline"><span class="kr-icon" data-icon="mail"></span> Kirim ke Email</button>
+    </div>
+  </div>
+</div>
+
+<!-- End Collaboration Modal -->
+<div class="modal-overlay hidden" id="end-modal">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-header">
+      <h3 style="color:var(--danger);"><span class="kr-icon" data-icon="alert"></span> Akhiri Kerjasama</h3>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-danger">
+        <span><span class="kr-icon" data-icon="alert"></span></span>
+        <span>Tindakan ini tidak dapat dibatalkan. Kerjasama dengan <strong>FoodNest Indonesia</strong> akan dianggap selesai dan laporan akhir akan digenerate.</span>
+      </div>
+      <div class="form-group mt-4">
+        <label class="form-label">Alasan pengakhiran <span class="required">*</span></label>
+        <select class="form-control form-select">
+          <option>Kerjasama telah selesai dengan baik</option>
+          <option>Sponsor tidak memenuhi kewajiban</option>
+          <option>Event dibatalkan</option>
+          <option>Lainnya</option>
+        </select>
+      </div>
+      <div class="form-group mt-3">
+        <label class="form-label">Catatan (opsional)</label>
+        <textarea class="form-control" rows="2" placeholder="Tambahkan catatan..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('end-modal').classList.add('hidden')">Batal</button>
+      <button class="btn btn-danger" onclick="endCollaboration()">Ya, Akhiri & Generate Laporan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchPartner(el, idx) {
+    document.querySelectorAll('.p-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('[id^="partner-"]').forEach((p, i) => {
+      p.classList.toggle('hidden', i !== idx);
+    });
+  }
+
+  function markUploaded(input, slotId) {
+    if (!input.files[0]) return;
+    const slot = input.closest('.upload-slot') || document.getElementById(slotId);
+    slot.classList.add('uploaded');
+    slot.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:1.2rem;"><span class="kr-icon" data-icon="checkCircle"></span></span>
+        <div>
+          <div class="font-semibold text-sm" style="color:#15803D;">${input.files[0].name}</div>
+          <div class="text-xs" style="color:#16A34A;">Diunggah baru saja</div>
+        </div>
+      </div>
+      <button class="btn btn-success btn-sm"><span class="kr-icon" data-icon="download"></span> Unduh</button>`;
+  }
+
+  function submitFulfillment() {
+    alert('Bukti pemenuhan berhasil dikirim ke FoodNest Indonesia!\nMereka akan mengonfirmasi dalam 1×24 jam.');
+  }
+
+  function confirmEndCollab() {
+    document.getElementById('end-modal').classList.remove('hidden');
+  }
+
+  function endCollaboration() {
+    document.getElementById('end-modal').classList.add('hidden');
+    window.location.href = 'report.html';
+  }
+</script>
+<script src="js/icons.js"></script>
+</body>
+</html>

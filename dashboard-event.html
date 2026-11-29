@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Event – Kridaya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .activity-item { display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid var(--gray-100); }
+    .activity-item:last-child { border-bottom:none; }
+    .activity-icon { width:36px;height:36px;border-radius:var(--radius-full);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0; }
+    .quick-action { display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 16px;background:white;border-radius:var(--radius-lg);border:1px solid var(--gray-100);cursor:pointer;transition:var(--transition);text-align:center; }
+    .quick-action:hover { border-color:var(--primary-100);transform:translateY(-2px);box-shadow:var(--shadow-md); }
+    .quick-action .qa-icon { width:48px;height:48px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:4px; }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <img src="assets/logo-mark.png" alt="KriDaya" class="brand-logo-img" />
+    KriDaya
+  </div>
+  <div class="flex items-center gap-3">
+    <div class="badge badge-success">Terverifikasi</div>
+    <button class="btn-icon" onclick="toggleNotif()" style="position:relative;" title="Notifikasi">
+      <span class="kr-icon" data-icon="bell"></span>
+      <span id="notif-dot" style="position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 4px;background:var(--danger);color:white;font-size:0.65rem;font-weight:800;border-radius:999px;display:flex;align-items:center;justify-content:center;border:2px solid white;">2</span>
+    </button>
+    <div class="dropdown">
+      <div class="flex items-center gap-2 cursor-pointer" style="cursor:pointer;" onclick="toggleDropdown(this)">
+        <div class="avatar">AH</div>
+        <span style="font-size:0.875rem;font-weight:600;color:var(--gray-700);">Alya H.</span>
+        <span style="color:var(--gray-400);">▾</span>
+      </div>
+      <div class="dropdown-menu hidden">
+        <div class="dropdown-item" onclick="window.location='profile.html#profil'"><span class="kr-icon" data-icon="user"></span> Profil Saya</div>
+        <div class="dropdown-item" onclick="window.location='profile.html#pengaturan'"><span class="kr-icon" data-icon="settings"></span> Pengaturan</div>
+        <div class="dropdown-item" onclick="window.location='profile.html#bantuan'"><span class="kr-icon" data-icon="help"></span> Bantuan</div>
+        <div style="height:1px;background:var(--gray-100);margin:4px 0;"></div>
+        <div class="dropdown-item danger" onclick="window.location='auth.html'"><span class="kr-icon" data-icon="logout"></span> Keluar</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Menu Utama</div>
+    <a href="dashboard-event.html" class="sidebar-nav-item active">
+      <span class="nav-icon"><span class="kr-icon" data-icon="home"></span></span> Dashboard
+    </a>
+    <a href="search.html" class="sidebar-nav-item">
+      <span class="nav-icon"><span class="kr-icon" data-icon="search"></span></span> Cari Sponsor
+    </a>
+    <a href="matching.html" class="sidebar-nav-item">
+      <span class="nav-icon"><span class="kr-icon" data-icon="target"></span></span> Sponsor Matching
+      <span class="nav-badge">Baru</span>
+    </a>
+    <a href="chat.html" class="sidebar-nav-item">
+      <span class="nav-icon"><span class="kr-icon" data-icon="chat"></span></span> Chat & Deal
+      <span class="nav-badge">2</span>
+    </a>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Kerjasama</div>
+    <a href="milestone.html" class="sidebar-nav-item">
+      <span class="nav-icon"><span class="kr-icon" data-icon="clipboard"></span></span> Milestone
+    </a>
+    <a href="report.html" class="sidebar-nav-item">
+      <span class="nav-icon"><span class="kr-icon" data-icon="chart"></span></span> Laporan Akhir
+    </a>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Akun</div>
+    <a href="profile.html" class="sidebar-nav-item">
+      <span class="nav-icon"><span class="kr-icon" data-icon="user"></span></span> Profil & Event
+    </a>
+    <a href="profile.html" class="sidebar-nav-item">
+      <span class="nav-icon"><span class="kr-icon" data-icon="settings"></span></span> Pengaturan
+    </a>
+  </div>
+  <div class="sidebar-profile">
+    <div class="sidebar-profile-inner">
+      <div class="avatar">AH</div>
+      <div>
+        <div style="font-weight:700;font-size:0.875rem;color:var(--gray-900);">Alya Halimah</div>
+        <div style="font-size:0.75rem;color:var(--gray-500);">Pengelola Event</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="main-content">
+
+  <!-- Welcome & Event Banner -->
+  <div style="background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:var(--radius-xl);padding:28px 32px;color:white;margin-bottom:28px;position:relative;overflow:hidden;">
+    <div style="position:absolute;right:0;top:0;bottom:0;width:200px;background:rgba(255,255,255,0.05);clip-path:ellipse(100% 100% at 100% 50%);"></div>
+    <div style="font-size:0.8rem;font-weight:600;opacity:0.75;margin-bottom:6px;">Selamat datang kembali</div>
+    <h3 style="color:white;margin-bottom:4px;">Alya Halimah</h3>
+    <div style="opacity:0.85;font-size:0.9rem;margin-bottom:16px;">TEDxCampus 2025 • Seminar • Bandung</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+      <a href="matching.html" class="btn btn-sm" style="background:var(--accent-lime);color:var(--primary);font-weight:700;">Mulai Matching</a>
+      <a href="search.html" class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:white;border:1.5px solid rgba(255,255,255,0.4);">Cari Sponsor</a>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:white;border:1.5px solid rgba(255,255,255,0.4);margin-left:auto;" onclick="exportDashboardCSV()"><span class="kr-icon" data-icon="download"></span> Export Data (CSV)</button>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:white;border:1.5px solid rgba(255,255,255,0.4);" onclick="window.print()"><span class="kr-icon" data-icon="printer"></span> Cetak / PDF</button>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="grid grid-4 gap-4 mb-8">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:var(--primary-50);"><span class="kr-icon" data-icon="target"></span></div>
+      <div class="stat-value">12</div>
+      <div class="stat-label">Total Matching</div>
+      <div class="stat-change up">↑ 3 minggu ini</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#DCFCE7;"><span class="kr-icon" data-icon="handshake"></span></div>
+      <div class="stat-value">3</div>
+      <div class="stat-label">Deal Aktif</div>
+      <div class="stat-change up">↑ 1 bulan ini</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#FFF1E6;"><span class="kr-icon" data-icon="chat"></span></div>
+      <div class="stat-value">5</div>
+      <div class="stat-label">Chat Berjalan</div>
+      <div class="stat-change" style="color:var(--gray-400);">— 2 menunggu respons</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#FEF9C3;"><span class="kr-icon" data-icon="clipboard"></span></div>
+      <div class="stat-value">67%</div>
+      <div class="stat-label">Progress Milestone</div>
+      <div class="stat-change up">↑ 2 task selesai</div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="mb-8">
+    <h4 style="color:var(--gray-900);margin-bottom:14px;">Aksi Cepat</h4>
+    <div class="grid grid-4 gap-4">
+      <a href="matching.html" class="quick-action">
+        <div class="qa-icon" style="background:var(--primary-50);"><span class="kr-icon" data-icon="target"></span></div>
+        <div class="font-semibold text-sm" style="color:var(--gray-900);">Sponsor Matching</div>
+        <div class="text-xs text-muted">Temukan sponsor cocok</div>
+      </a>
+      <a href="search.html" class="quick-action">
+        <div class="qa-icon" style="background:#E0F2FE;"><span class="kr-icon" data-icon="search"></span></div>
+        <div class="font-semibold text-sm" style="color:var(--gray-900);">Cari Sponsor</div>
+        <div class="text-xs text-muted">Browse & filter sponsor</div>
+      </a>
+      <a href="chat.html" class="quick-action">
+        <div class="qa-icon" style="background:#DCFCE7;"><span class="kr-icon" data-icon="chat"></span></div>
+        <div class="font-semibold text-sm" style="color:var(--gray-900);">Chat & Deal</div>
+        <div class="text-xs text-muted">2 chat belum dibaca</div>
+      </a>
+      <a href="milestone.html" class="quick-action">
+        <div class="qa-icon" style="background:#FFF1E6;"><span class="kr-icon" data-icon="clipboard"></span></div>
+        <div class="font-semibold text-sm" style="color:var(--gray-900);">Milestone</div>
+        <div class="text-xs text-muted">1 deadline mendekat</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="grid grid-2 gap-6">
+    <!-- Active Partnerships -->
+    <div class="card">
+      <div class="card-header">
+        <h4 style="color:var(--gray-900);">Kerjasama Aktif</h4>
+        <a href="chat.html" class="btn btn-ghost btn-sm">Lihat Semua</a>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--gray-50);border-radius:var(--radius-md);">
+          <div style="width:40px;height:40px;border-radius:var(--radius-md);background:#FFF1E6;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;"><span class="kr-icon" data-icon="package"></span></div>
+          <div style="flex:1;min-width:0;">
+            <div class="font-semibold text-sm" style="color:var(--gray-900);">FoodNest Indonesia</div>
+            <div class="text-xs text-muted">F&B • Bandung</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="badge badge-success">MoU Signed</div>
+            <div class="text-xs text-muted mt-1">Deadline: 10 Des</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--gray-50);border-radius:var(--radius-md);">
+          <div style="width:40px;height:40px;border-radius:var(--radius-md);background:#EDE9FE;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;"><span class="kr-icon" data-icon="laptop"></span></div>
+          <div style="flex:1;min-width:0;">
+            <div class="font-semibold text-sm" style="color:var(--gray-900);">TechSpace Co.</div>
+            <div class="text-xs text-muted">Teknologi • Jakarta</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="badge badge-warning">Negosiasi</div>
+            <div class="text-xs text-muted mt-1">Chat aktif</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--gray-50);border-radius:var(--radius-md);">
+          <div style="width:40px;height:40px;border-radius:var(--radius-md);background:#DCFCE7;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;"><span class="kr-icon" data-icon="coffee"></span></div>
+          <div style="flex:1;min-width:0;">
+            <div class="font-semibold text-sm" style="color:var(--gray-900);">BrewCo. Nusantara</div>
+            <div class="text-xs text-muted">F&B • Bandung</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="badge badge-info">Minat Dikirim</div>
+            <div class="text-xs text-muted mt-1">Menunggu respons</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="card">
+      <div class="card-header">
+        <h4 style="color:var(--gray-900);">Aktivitas Terbaru</h4>
+        <span class="text-xs text-muted">Hari ini</span>
+      </div>
+      <div class="card-body">
+        <div class="activity-item">
+          <div class="activity-icon" style="background:var(--primary-50);"><span class="kr-icon" data-icon="target"></span></div>
+          <div>
+            <div class="text-sm font-semibold" style="color:var(--gray-900);">Matching baru ditemukan</div>
+            <div class="text-xs text-muted">FoodNest Indonesia — 92% cocok</div>
+            <div class="text-xs text-muted mt-1">2 jam lalu</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon" style="background:#DCFCE7;"><span class="kr-icon" data-icon="checkCircle"></span></div>
+          <div>
+            <div class="text-sm font-semibold" style="color:var(--gray-900);">MoU ditandatangani</div>
+            <div class="text-xs text-muted">FoodNest Indonesia — Kerjasama dimulai</div>
+            <div class="text-xs text-muted mt-1">5 jam lalu</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon" style="background:#FFF1E6;"><span class="kr-icon" data-icon="chat"></span></div>
+          <div>
+            <div class="text-sm font-semibold" style="color:var(--gray-900);">Pesan baru dari TechSpace</div>
+            <div class="text-xs text-muted">"Halo, kami tertarik dengan proposal..."</div>
+            <div class="text-xs text-muted mt-1">Kemarin, 15:30</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon" style="background:#FEF9C3;"><span class="kr-icon" data-icon="clipboard"></span></div>
+          <div>
+            <div class="text-sm font-semibold" style="color:var(--gray-900);">Milestone 1 selesai</div>
+            <div class="text-xs text-muted">Pengiriman logo — FoodNest</div>
+            <div class="text-xs text-muted mt-1">Kemarin, 10:00</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon" style="background:#E0F2FE;"><span class="kr-icon" data-icon="bell"></span></div>
+          <div>
+            <div class="text-sm font-semibold" style="color:var(--gray-900);">Akun terverifikasi</div>
+            <div class="text-xs text-muted">TEDxCampus 2025 — Selamat bergabung!</div>
+            <div class="text-xs text-muted mt-1">3 hari lalu</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upgrade Banner -->
+  <div style="margin-top:24px;background:linear-gradient(135deg,#FFF1E6,#FEF9C3);border-radius:var(--radius-xl);padding:24px 28px;border:1px solid var(--secondary);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+    <div>
+      <div style="font-weight:800;font-size:1rem;color:var(--secondary-dark);"><span class="kr-icon" data-icon="zap"></span> Upgrade ke Kridaya Pro</div>
+      <div style="font-size:0.875rem;color:var(--gray-600);margin-top:4px;">Kamu tersisa <strong>1 matching</strong> bulan ini. Upgrade untuk matching unlimited + 20+ sponsor per sesi!</div>
+    </div>
+    <a href="profile.html" class="btn btn-secondary">Upgrade Sekarang</a>
+  </div>
+
+</main>
+
+<!-- Notification Panel (slide-in, responsive & interactive) -->
+<div id="notif-panel" class="detail-drawer" style="width:min(400px, 100vw);">
+  <div class="drawer-header" style="background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);">
+    <div>
+      <h4 style="color:var(--gray-900);">Notifikasi</h4>
+      <div class="text-xs text-muted" id="notif-subtitle">2 notifikasi belum dibaca</div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button class="btn btn-ghost btn-sm" onclick="markAllNotifsRead()" style="font-size:0.72rem;padding:5px 10px;">Tandai dibaca</button>
+      <button class="btn-icon" onclick="toggleNotif()">✕</button>
+    </div>
+  </div>
+  <div style="padding:12px 16px 0;">
+    <div class="tabs" style="font-size:0.78rem;">
+      <div class="tab-item active" id="nf-tab-all" onclick="filterNotifs('all')">Semua</div>
+      <div class="tab-item" id="nf-tab-unread" onclick="filterNotifs('unread')">Belum Dibaca</div>
+    </div>
+  </div>
+  <div id="notif-list" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px;flex:1;overflow-y:auto;"></div>
+</div>
+<div id="notif-overlay" class="hidden" onclick="toggleNotif()" style="position:fixed;inset:0;background:rgba(15,41,30,0.35);backdrop-filter:blur(2px);z-index:499;"></div>
+
+<script>
+  let notifFilter = 'all';
+  let notifications = [
+    { id: 1, icon: 'target', bg: 'var(--primary-50)', title: 'Match Baru Ditemukan!', desc: 'FoodNest Indonesia cocok 92% dengan profilmu. Kirim minat sekarang!', time: '2 jam lalu', unread: true, href: 'matching.html', cta: 'Buka Matching →' },
+    { id: 2, icon: 'checkCircle', bg: '#DCFCE7', title: 'TechSpace Approve Minatmu', desc: 'Chat sekarang dibuka untuk negosiasi lebih lanjut dan penandatanganan MoU.', time: '5 jam lalu', unread: true, href: 'chat.html', cta: 'Buka Chat →' },
+    { id: 3, icon: 'clock', bg: '#FEF9C3', title: 'Deadline Milestone Mendekat', desc: 'Upload bukti pemenuhan logo FoodNest tersisa 2 hari lagi.', time: 'Kemarin', unread: false, href: 'milestone.html', cta: 'Lihat Milestone →' }
+  ];
+
+  function renderNotifs() {
+    const unreadCount = notifications.filter(n => n.unread).length;
+    const dot = document.getElementById('notif-dot');
+    const sub = document.getElementById('notif-subtitle');
+    if (dot) {
+      dot.textContent = unreadCount;
+      dot.classList.toggle('hidden', unreadCount === 0);
+    }
+    if (sub) sub.textContent = unreadCount > 0 ? `${unreadCount} notifikasi belum dibaca` : 'Semua notifikasi sudah dibaca';
+
+    const list = notifFilter === 'unread' ? notifications.filter(n => n.unread) : notifications;
+    const container = document.getElementById('notif-list');
+    if (list.length === 0) {
+      container.innerHTML = `<div style="text-align:center;padding:40px 16px;color:var(--gray-400);font-size:0.85rem;">Tidak ada notifikasi belum dibaca.</div>`;
+      return;
+    }
+    container.innerHTML = list.map(n => `
+      <div class="notification-item ${n.unread ? 'unread' : ''}" onclick="openNotif(${n.id})" style="border:1px solid ${n.unread ? 'var(--primary-100)' : 'var(--gray-100)'};">
+        <div class="notification-icon" style="background:${n.bg};"><span class="kr-icon" data-icon="${n.icon}"></span></div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div class="font-semibold text-sm" style="color:var(--gray-900);">${n.title}</div>
+            ${n.unread ? '<span style="width:8px;height:8px;border-radius:50%;background:var(--primary);flex-shrink:0;"></span>' : ''}
+          </div>
+          <div class="text-xs text-muted mt-1" style="line-height:1.5;">${n.desc}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">
+            <span class="text-xs text-muted">${n.time}</span>
+            <a href="${n.href}" onclick="event.stopPropagation();markNotifRead(${n.id})" class="text-xs font-semibold text-primary">${n.cta}</a>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    if (typeof renderKridayaIcons === 'function') renderKridayaIcons(container);
+  }
+
+  function markNotifRead(id) {
+    const item = notifications.find(n => n.id === id);
+    if (item) item.unread = false;
+    renderNotifs();
+  }
+
+  function openNotif(id) {
+    const item = notifications.find(n => n.id === id);
+    if (!item) return;
+    item.unread = false;
+    renderNotifs();
+  }
+
+  function markAllNotifsRead() {
+    notifications.forEach(n => n.unread = false);
+    renderNotifs();
+  }
+
+  function filterNotifs(mode) {
+    notifFilter = mode;
+    document.getElementById('nf-tab-all').classList.toggle('active', mode === 'all');
+    document.getElementById('nf-tab-unread').classList.toggle('active', mode === 'unread');
+    renderNotifs();
+  }
+
+  function toggleDropdown(el) {
+    const menu = el.parentElement.querySelector('.dropdown-menu');
+    menu.classList.toggle('hidden');
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.dropdown')) {
+      document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.add('hidden'));
+    }
+  });
+
+  function toggleNotif() {
+    const panel = document.getElementById('notif-panel');
+    const overlay = document.getElementById('notif-overlay');
+    const opening = !panel.classList.contains('open');
+    panel.classList.toggle('open');
+    overlay.classList.toggle('hidden');
+    if (opening) renderNotifs();
+  }
+
+  document.addEventListener('DOMContentLoaded', renderNotifs);
+
+  function exportDashboardCSV() {
+    const rows = [
+      ['RINGKASAN DASHBOARD EVENT - KRIDAYA'],
+      ['Event', 'TEDxCampus 2025'],
+      ['Tanggal Export', new Date().toLocaleDateString('id-ID')],
+      [],
+      ['Metrik', 'Jumlah', 'Keterangan'],
+      ['Total Matching', '12', '+3 minggu ini'],
+      ['Deal Aktif', '3', '+1 bulan ini'],
+      ['Chat Berjalan', '5', '2 menunggu respons'],
+      ['Progress Milestone', '67%', '2 task selesai'],
+      [],
+      ['DAFTAR KERJASAMA AKTIF'],
+      ['Sponsor', 'Kategori', 'Lokasi', 'Status', 'Keterangan'],
+      ['FoodNest Indonesia', 'F&B', 'Jawa Barat', 'MoU Signed', 'Deadline 10 Des 2025'],
+      ['TechSpace Co.', 'Teknologi', 'DKI Jakarta', 'Negosiasi', 'Chat aktif'],
+      ['BrewCo Nusantara', 'F&B', 'Jawa Barat', 'Minat Dikirim', 'Menunggu respons']
+    ];
+    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Ringkasan_Dashboard_Event_Kridaya.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+<script src="js/icons.js"></script>
+</body>
+</html>

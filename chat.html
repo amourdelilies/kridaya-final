@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat & Deal – Kridaya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .chat-layout-wrap { height:calc(100vh - var(--navbar-h) - 32px); min-height:500px; }
+    .deal-info-bar { padding:10px 20px; background:var(--gray-50); border-bottom:1px solid var(--gray-100); flex-shrink:0; }
+    .milestone-mini { background:var(--primary-50); border-radius:var(--radius-md); padding:10px 14px; }
+    .milestone-mini-step { display:flex; align-items:center; gap:8px; padding:4px 0; font-size:0.8rem; }
+    .milestone-mini-dot { width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.7rem; flex-shrink:0; }
+    .deal-info-panel { border-left:3px solid var(--primary); padding:10px 14px; background:var(--primary-50); border-radius:0 var(--radius-md) var(--radius-md) 0; margin-bottom:10px; }
+    .system-msg { text-align:center; margin:10px 0; }
+    .system-msg span { background:var(--gray-100); border-radius:var(--radius-full); padding:4px 14px; font-size:0.75rem; color:var(--gray-500); font-weight:500; }
+    .pov-switch { display:inline-flex; background:var(--gray-100); border-radius:var(--radius-full); padding:3px; gap:2px; }
+    .pov-btn { border:none; background:transparent; padding:5px 12px; border-radius:var(--radius-full); font-size:0.75rem; font-weight:600; color:var(--gray-600); transition:var(--transition); }
+    .pov-btn.active { background:var(--primary); color:var(--accent-lime); }
+    .live-dot { width:8px; height:8px; border-radius:50%; background:#22C55E; display:inline-block; margin-right:5px; }
+    .chat-img-preview { max-width:240px; border-radius:10px; margin-top:6px; border:1px solid rgba(0,0,0,0.08); }
+    .sender-tag { font-size:0.7rem; font-weight:700; color:var(--gray-500); margin-bottom:3px; }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="navbar-brand"><img src="assets/logo-mark.png" alt="KriDaya" class="brand-logo-img" />KriDaya</div>
+  <div class="flex items-center gap-3">
+    <div style="display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--gray-500);">
+      <span>Mode Demo:</span>
+      <div class="pov-switch" title="Ganti peran untuk demo chat 2 arah real-time">
+        <button class="pov-btn active" id="pov-event" onclick="setRole('event')">Event</button>
+        <button class="pov-btn" id="pov-sponsor" onclick="setRole('sponsor')">Sponsor</button>
+      </div>
+    </div>
+    <div class="badge badge-success">Terverifikasi</div>
+    <div class="avatar" id="nav-avatar">AH</div>
+  </div>
+</nav>
+
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Menu Utama</div>
+    <a href="dashboard-event.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="home"></span></span> Dashboard</a>
+    <a href="search.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="search"></span></span> Cari Sponsor</a>
+    <a href="matching.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="target"></span></span> Sponsor Matching</a>
+    <a href="chat.html" class="sidebar-nav-item active"><span class="nav-icon"><span class="kr-icon" data-icon="chat"></span></span> Chat & Deal <span class="nav-badge">Live</span></a>
+  </div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Kerjasama</div>
+    <a href="milestone.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="clipboard"></span></span> Milestone</a>
+    <a href="report.html" class="sidebar-nav-item"><span class="nav-icon"><span class="kr-icon" data-icon="chart"></span></span> Laporan Akhir</a>
+  </div>
+  <div class="sidebar-profile">
+    <div class="sidebar-profile-inner">
+      <div class="avatar" id="side-avatar">AH</div>
+      <div>
+        <div style="font-weight:700;font-size:0.875rem;" id="side-name">Alya Halimah</div>
+        <div style="font-size:0.75rem;" id="side-role">Pengelola Event</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main class="main-content" style="padding:16px 32px 16px;">
+  <div class="chat-layout-wrap">
+    <div class="chat-layout" style="height:100%;">
+
+      <!-- Chat List Sidebar -->
+      <div class="chat-sidebar">
+        <div style="padding:16px;border-bottom:1px solid var(--gray-100);">
+          <h4 style="color:var(--gray-900);">Chat & Deal</h4>
+          <div class="search-bar mt-3" style="padding:8px 12px;">
+            <span class="search-icon" style="font-size:0.8rem;"><span class="kr-icon" data-icon="search"></span></span>
+            <input type="text" placeholder="Cari percakapan..." style="font-size:0.8rem;" oninput="filterChatList(this.value)" />
+          </div>
+        </div>
+        <div style="padding:8px;border-bottom:1px solid var(--gray-100);">
+          <div class="tabs" style="font-size:0.75rem;">
+            <div class="tab-item active" onclick="switchChatTab(this)">Semua</div>
+            <div class="tab-item" onclick="switchChatTab(this)">Match</div>
+            <div class="tab-item" onclick="switchChatTab(this)">Deal</div>
+          </div>
+        </div>
+        <div class="chat-list" id="chatList">
+          <div class="chat-list-item active" data-room="foodnest" onclick="openChat('foodnest', this)">
+            <div class="avatar" style="background:var(--primary);color:var(--accent-lime);font-size:0.8rem;">FN</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;font-size:0.85rem;color:var(--gray-900);">FoodNest Indonesia</div>
+              <div class="chat-preview" id="prev-foodnest">Oke, kami setuju dengan ketentuan tersebut...</div>
+            </div>
+            <div class="chat-time" id="time-foodnest">14:22</div>
+          </div>
+          <div class="chat-list-item" data-room="techspace" onclick="openChat('techspace', this)">
+            <div class="avatar" style="background:var(--secondary);color:white;font-size:0.8rem;">TC</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;font-size:0.85rem;color:var(--gray-900);">TechSpace Co.</div>
+              <div class="chat-preview" id="prev-techspace">Halo, kami tertarik dengan proposal...</div>
+            </div>
+            <div class="chat-time" id="time-techspace">Kemarin</div>
+          </div>
+          <div class="chat-list-item" data-room="brewco" onclick="openChat('brewco', this)">
+            <div class="avatar" style="background:var(--gray-700);color:white;font-size:0.8rem;">BC</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;font-size:0.85rem;color:var(--gray-900);">BrewCo Nusantara</div>
+              <div class="chat-preview" id="prev-brewco">Terima kasih sudah mengirim detail event.</div>
+            </div>
+            <div class="chat-time" id="time-brewco">3 hari lalu</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Main -->
+      <div class="chat-main">
+        <!-- Chat Header -->
+        <div class="chat-header">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="avatar" id="header-avatar" style="background:var(--primary);color:var(--accent-lime);">FN</div>
+            <div>
+              <div style="font-weight:700;color:var(--gray-900);" id="header-name">FoodNest Indonesia</div>
+              <div style="font-size:0.75rem;color:var(--success);"><span class="live-dot"></span>Real-time aktif • <span id="header-meta">F&B • Jawa Barat</span></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="badge badge-success" id="header-status">Match Aktif</span>
+            <button class="btn btn-outline btn-sm" onclick="openMeetingModal()"><span class="kr-icon" data-icon="calendar"></span> Jadwalkan Meeting</button>
+            <button class="btn btn-primary btn-sm" onclick="openMoU()">Lihat MoU</button>
+            <button class="btn btn-ghost btn-sm" onclick="openMilestone()">Milestone</button>
+          </div>
+        </div>
+
+        <!-- Deal Info -->
+        <div class="deal-info-bar">
+          <div class="deal-info-panel">
+            <div style="font-size:0.72rem;font-weight:700;color:var(--primary);margin-bottom:4px;">DETAIL KERJASAMA</div>
+            <div style="display:flex;gap:24px;flex-wrap:wrap;">
+              <div style="font-size:0.8rem;"><span style="color:var(--gray-500);">Jenis:</span> <strong id="deal-type">Cash Sponsor + Sampling</strong></div>
+              <div style="font-size:0.8rem;"><span style="color:var(--gray-500);">Nilai:</span> <strong id="deal-val">Rp 3.000.000</strong></div>
+              <div style="font-size:0.8rem;"><span style="color:var(--gray-500);">Deadline:</span> <strong>10 Desember 2025</strong></div>
+              <div style="font-size:0.8rem;"><span style="color:var(--gray-500);">Status MoU:</span> <strong style="color:var(--success);">Ditandatangani</strong></div>
+            </div>
+          </div>
+
+          <div class="milestone-mini">
+            <div style="display:flex;gap:0;align-items:center;">
+              <div class="milestone-mini-step">
+                <div class="milestone-mini-dot" style="background:var(--success);color:white;">✓</div>
+                <span style="color:var(--success);font-weight:600;">MoU</span>
+              </div>
+              <div style="flex:1;height:2px;background:var(--success);margin:0 8px;"></div>
+              <div class="milestone-mini-step">
+                <div class="milestone-mini-dot" style="background:var(--primary);color:var(--accent-lime);">2</div>
+                <span style="color:var(--primary);font-weight:600;">Aset</span>
+              </div>
+              <div style="flex:1;height:2px;background:var(--gray-200);margin:0 8px;"></div>
+              <div class="milestone-mini-step">
+                <div class="milestone-mini-dot" style="background:var(--gray-200);color:var(--gray-400);">3</div>
+                <span style="color:var(--gray-400);">Pemenuhan</span>
+              </div>
+              <div style="flex:1;height:2px;background:var(--gray-200);margin:0 8px;"></div>
+              <div class="milestone-mini-step">
+                <div class="milestone-mini-dot" style="background:var(--gray-200);color:var(--gray-400);">4</div>
+                <span style="color:var(--gray-400);">Laporan</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Messages -->
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <!-- Typing Indicator -->
+        <div id="typingIndicator" class="hidden" style="padding:4px 20px;font-size:0.75rem;color:var(--gray-500);background:var(--gray-50);font-style:italic;"></div>
+
+        <!-- Chat Input -->
+        <div class="chat-input-area">
+          <button class="btn-icon" title="Lampirkan file atau gambar" onclick="triggerFileUpload()">
+            <span class="kr-icon" data-icon="paperclip"></span>
+          </button>
+          <textarea class="chat-input" id="chatInput" placeholder="Tulis pesan sebagai Event..." rows="1" onkeydown="handleEnter(event)" oninput="onTyping(this)"></textarea>
+          <button class="btn btn-primary" style="border-radius:50%;width:42px;height:42px;padding:0;flex-shrink:0;" title="Kirim pesan" onclick="sendMessage()">
+            <span class="kr-icon" data-icon="send"></span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<!-- Jadwalkan Meeting Modal -->
+<div class="modal-overlay hidden" id="meeting-modal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <div>
+        <h3 style="color:var(--gray-900);">Jadwalkan Meeting</h3>
+        <p class="text-xs text-muted mt-1">Undangan jadwal akan langsung dikirim ke ruang chat ini secara real-time.</p>
+      </div>
+      <button class="btn-icon" onclick="document.getElementById('meeting-modal').classList.add('hidden')">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="form-group">
+        <label class="form-label">Agenda / Judul Meeting <span class="required">*</span></label>
+        <input type="text" class="form-control" id="mt-title" value="Diskusi Paket Sponsorship TEDxCampus 2025" />
+      </div>
+      <div class="grid grid-2 gap-3">
+        <div class="form-group">
+          <label class="form-label">Tanggal <span class="required">*</span></label>
+          <input type="date" class="form-control" id="mt-date" value="2025-12-02" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jam (WIB) <span class="required">*</span></label>
+          <input type="time" class="form-control" id="mt-time" value="14:00" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Platform / Tempat</label>
+        <select class="form-control form-select" id="mt-platform">
+          <option value="Google Meet">Google Meet</option>
+          <option value="Zoom Meeting">Zoom Meeting</option>
+          <option value="Tatap Muka (Offline)">Tatap Muka (Offline)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Link Meeting / Alamat Lokasi</label>
+        <input type="text" class="form-control" id="mt-link" value="https://meet.google.com/krd-spon-2025" placeholder="https://meet.google.com/..." />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('meeting-modal').classList.add('hidden')">Batal</button>
+      <button class="btn btn-primary" onclick="sendMeetingInvite()">Kirim Undangan ke Chat</button>
+    </div>
+  </div>
+</div>
+
+<!-- MoU Modal (Editable + TTD QR/Barcode Kedua Pihak) -->
+<div class="modal-overlay hidden" id="mou-modal">
+  <div class="modal" style="max-width:720px;">
+    <div class="modal-header">
+      <div>
+        <h3 style="color:var(--gray-900);">Memorandum of Understanding (MoU)</h3>
+        <div class="flex items-center gap-2 mt-2">
+          <span class="badge badge-warning" id="mou-status-badge">Menunggu TTD (0/2)</span>
+          <button class="btn btn-ghost btn-sm" id="mou-edit-toggle" onclick="toggleMouEdit()">Edit Template MoU</button>
+          <button class="btn btn-ghost btn-sm" onclick="resetMouDemo()" title="Reset TTD untuk ulang demo">Reset Demo TTD</button>
+        </div>
+      </div>
+      <button class="btn-icon" onclick="document.getElementById('mou-modal').classList.add('hidden')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="mou-doc-box" style="background:var(--gray-50);border-radius:var(--radius-md);padding:22px;border:1px solid var(--gray-200);font-size:0.85rem;line-height:1.85;color:var(--gray-700);">
+        <div style="text-align:center;margin-bottom:16px;">
+          <div style="font-weight:800;font-size:1.1rem;color:var(--gray-900);">MEMORANDUM OF UNDERSTANDING</div>
+          <div>Kerjasama Sponsorship Event</div>
+          <div style="color:var(--gray-400);font-size:0.78rem;" id="mou-number">No. MOU/KRIDAYA/2025/001</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <strong>Pihak Pertama (Event):</strong>
+            <div id="mou-p1" class="mou-editable" style="margin-top:2px;padding:4px 8px;border-radius:6px;">TEDxCampus 2025 — diselenggarakan oleh BEM Universitas X, Jawa Barat.</div>
+          </div>
+          <div>
+            <strong>Pihak Kedua (Sponsor):</strong>
+            <div id="mou-p2" class="mou-editable" style="margin-top:2px;padding:4px 8px;border-radius:6px;">FoodNest Indonesia, berkedudukan di Jawa Barat.</div>
+          </div>
+          <div>
+            <strong>Pasal 1 — Ruang Lingkup &amp; Nilai Kerjasama</strong>
+            <div id="mou-pasal1" class="mou-editable" style="margin-top:2px;padding:4px 8px;border-radius:6px;">Pihak Kedua menjadi Sponsor Gold pada acara TEDxCampus 2025 dengan nilai sponsorship sebesar Rp 3.000.000 dalam bentuk cash dan product sampling.</div>
+          </div>
+          <div>
+            <strong>Pasal 2 — Kewajiban Pihak Event</strong>
+            <div id="mou-pasal2" class="mou-editable" style="margin-top:2px;padding:4px 8px;border-radius:6px;">Menempatkan logo sponsor pada semua materi publikasi, memberikan 1 booth stand kepada sponsor, menyertakan adlibs di setiap sesi, dan mendistribusikan sampling produk.</div>
+          </div>
+          <div>
+            <strong>Pasal 3 — Kewajiban Pihak Sponsor</strong>
+            <div id="mou-pasal3" class="mou-editable" style="margin-top:2px;padding:4px 8px;border-radius:6px;">Menyerahkan logo, materi branding, dan produk sampling paling lambat tanggal 5 Desember 2025.</div>
+          </div>
+        </div>
+
+        <!-- Dual QR / Barcode Signature Section -->
+        <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:center;">
+          <!-- Pihak Pertama -->
+          <div style="background:white;border:1.5px dashed var(--gray-300);border-radius:var(--radius-md);padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <div style="font-size:0.75rem;font-weight:700;color:var(--gray-500);">TTD BARCODE PIHAK PERTAMA (EVENT)</div>
+            <div id="sig-qr-event" style="min-height:96px;display:flex;align-items:center;justify-content:center;">
+              <span style="font-size:0.75rem;color:var(--gray-400);">Belum ditandatangani</span>
+            </div>
+            <div id="sig-meta-event" style="font-size:0.75rem;color:var(--gray-500);"></div>
+            <div id="sig-action-event" style="width:100%;display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+              <input type="text" id="sig-input-event" class="form-control" value="Alya Halimah (Ketua Panitia)" placeholder="Nama & Jabatan" style="padding:6px 10px;font-size:0.78rem;text-align:center;" />
+              <button class="btn btn-primary btn-sm btn-full" onclick="signMou('event')">Tandatangani &amp; Buat QR</button>
+            </div>
+          </div>
+
+          <!-- Pihak Kedua -->
+          <div style="background:white;border:1.5px dashed var(--gray-300);border-radius:var(--radius-md);padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <div style="font-size:0.75rem;font-weight:700;color:var(--gray-500);">TTD BARCODE PIHAK KEDUA (SPONSOR)</div>
+            <div id="sig-qr-sponsor" style="min-height:96px;display:flex;align-items:center;justify-content:center;">
+              <span style="font-size:0.75rem;color:var(--gray-400);">Belum ditandatangani</span>
+            </div>
+            <div id="sig-meta-sponsor" style="font-size:0.75rem;color:var(--gray-500);"></div>
+            <div id="sig-action-sponsor" style="width:100%;display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+              <input type="text" id="sig-input-sponsor" class="form-control" value="Budi Santoso (Manager Brand)" placeholder="Nama & Jabatan" style="padding:6px 10px;font-size:0.78rem;text-align:center;" />
+              <button class="btn btn-primary btn-sm btn-full" onclick="signMou('sponsor')">Tandatangani &amp; Buat QR</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('mou-modal').classList.add('hidden')">Tutup</button>
+      <button class="btn btn-primary" onclick="window.print()">Unduh / Cetak MoU (PDF)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ROOMS = {
+  foodnest: {
+    name: 'FoodNest Indonesia', avatar: 'FN', meta: 'F&B • Jawa Barat',
+    dealType: 'Cash Sponsor + Sampling', dealVal: 'Rp 3.000.000',
+    seed: [
+      { id: -3, sender_role: 'sponsor', sender_name: 'FoodNest Indonesia', isi_pesan: 'Halo! Kami FoodNest Indonesia. Proposal event TEDxCampus 2025 sangat menarik. Bisa share file proposal lengkapnya?', time_str: '09:15' },
+      { id: -2, sender_role: 'event', sender_name: 'Alya Halimah', isi_pesan: 'Halo FoodNest! Ini file proposal sponsorship kami untuk target 500 peserta mahasiswa.', file_name: 'Proposal_Sponsorship_TEDx2025.pdf', file_size: '2.4 MB', time_str: '10:02' },
+      { id: -1, sender_role: 'sponsor', sender_name: 'FoodNest Indonesia', isi_pesan: 'Oke, kami setuju dengan ketentuan tersebut. Silakan langsung kabari di sini kalau ada update materi ya.', time_str: '14:22' }
+    ]
+  },
+  techspace: {
+    name: 'TechSpace Co.', avatar: 'TC', meta: 'Teknologi • DKI Jakarta',
+    dealType: 'Cash Sponsor + Workshop', dealVal: 'Rp 5.000.000',
+    seed: [
+      { id: -1, sender_role: 'sponsor', sender_name: 'TechSpace Co.', isi_pesan: 'Halo, kami tertarik dengan proposal seminar IT-nya. Apakah masih ada slot untuk sesi workshop?', time_str: 'Kemarin' }
+    ]
+  },
+  brewco: {
+    name: 'BrewCo Nusantara', avatar: 'BC', meta: 'F&B • Jawa Barat',
+    dealType: 'Product Sampling + Stand', dealVal: 'Rp 1.500.000',
+    seed: [
+      { id: -1, sender_role: 'event', sender_name: 'Alya Halimah', isi_pesan: 'Terima kasih sudah approve minat kami! Apakah BrewCo bisa sediakan 200 cup sampling?', time_str: '3 hari lalu' }
+    ]
+  }
+};
+
+let currentRoom = 'foodnest';
+let currentRole = 'event';
+let lastApiId = 0;
+let renderedIds = new Set();
+const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('kridaya_chat_realtime') : null;
+
+function storageKey(room) { return 'kridaya_chat_' + room; }
+
+function getLocalMessages(room) {
+  const saved = JSON.parse(localStorage.getItem(storageKey(room)) || 'null');
+  return Array.isArray(saved) ? saved : [...ROOMS[room].seed];
+}
+
+function saveLocalMessage(room, msg) {
+  const list = getLocalMessages(room);
+  if (!list.some(m => m.id === msg.id)) {
+    list.push(msg);
+    localStorage.setItem(storageKey(room), JSON.stringify(list));
+  }
+}
+
+function setRole(role) {
+  currentRole = role;
+  document.getElementById('pov-event').classList.toggle('active', role === 'event');
+  document.getElementById('pov-sponsor').classList.toggle('active', role === 'sponsor');
+  document.getElementById('chatInput').placeholder = role === 'event'
+    ? 'Tulis pesan sebagai Event (Alya)...'
+    : `Tulis pesan sebagai Sponsor (${ROOMS[currentRoom].name})...`;
+  document.getElementById('nav-avatar').textContent = role === 'event' ? 'AH' : ROOMS[currentRoom].avatar;
+  document.getElementById('side-avatar').textContent = role === 'event' ? 'AH' : ROOMS[currentRoom].avatar;
+  document.getElementById('side-name').textContent = role === 'event' ? 'Alya Halimah' : ROOMS[currentRoom].name;
+  document.getElementById('side-role').textContent = role === 'event' ? 'Pengelola Event' : 'Pihak Sponsor';
+  renderAllMessages();
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function appendMessageElement(msg) {
+  if (renderedIds.has(msg.id)) return;
+  renderedIds.add(msg.id);
+
+  const msgs = document.getElementById('chatMessages');
+  const isMine = msg.sender_role === currentRole;
+  const initials = msg.sender_role === 'event' ? 'AH' : ROOMS[currentRoom].avatar;
+
+  let fileHtml = '';
+  if (msg.meeting) {
+    const m = msg.meeting;
+    const isUrl = /^https?:\/\//i.test(m.link || '');
+    fileHtml = `
+      <div style="background:white;border:1.5px solid var(--primary-100);border-left:4px solid var(--primary);border-radius:14px;padding:14px 16px;min-width:250px;max-width:320px;box-shadow:var(--shadow-sm);text-align:left;">
+        <div style="font-size:0.7rem;font-weight:700;color:var(--secondary);letter-spacing:0.05em;text-transform:uppercase;">Undangan Meeting</div>
+        <div style="font-weight:700;font-size:0.9rem;color:var(--gray-900);margin-top:4px;">${escapeHtml(m.title)}</div>
+        <div style="font-size:0.78rem;color:var(--gray-600);margin-top:8px;display:flex;flex-direction:column;gap:4px;">
+          <div><span class="kr-icon" data-icon="calendar"></span> ${escapeHtml(m.date)} · ${escapeHtml(m.time)} WIB</div>
+          <div><span class="kr-icon" data-icon="globe"></span> ${escapeHtml(m.platform)}</div>
+        </div>
+        ${m.link ? (isUrl
+          ? `<a href="${escapeHtml(m.link)}" target="_blank" class="btn btn-primary btn-sm btn-full mt-3">Gabung Meeting</a>`
+          : `<div style="font-size:0.75rem;color:var(--gray-500);margin-top:8px;">Lokasi: ${escapeHtml(m.link)}</div>`) : ''}
+      </div>`;
+  } else if (msg.file_name) {
+    const isImg = /\.(png|jpe?g|gif|webp)$/i.test(msg.file_name) && (msg.file_url || msg.file_data_url);
+    const href = msg.file_url || msg.file_data_url || '#';
+    if (isImg) {
+      fileHtml = `<a href="${href}" target="_blank" download="${escapeHtml(msg.file_name)}"><img src="${href}" alt="${escapeHtml(msg.file_name)}" class="chat-img-preview" /></a>`;
+    } else {
+      fileHtml = `
+        <div class="message-file" style="margin-top:6px;">
+          <span class="file-icon"><span class="kr-icon" data-icon="file"></span></span>
+          <div style="min-width:0;">
+            <div class="file-name">${escapeHtml(msg.file_name)}</div>
+            <div class="file-size">${escapeHtml(msg.file_size || 'Lampiran')}</div>
+          </div>
+          ${href !== '#' ? `<a href="${href}" download="${escapeHtml(msg.file_name)}" class="btn btn-primary btn-sm" style="margin-left:auto;">Unduh</a>` : ''}
+        </div>`;
+    }
+  }
+
+  const row = document.createElement('div');
+  row.className = 'message-row ' + (isMine ? 'sent' : 'received');
+  row.innerHTML = `
+    ${!isMine ? `<div class="avatar" style="background:var(--primary);color:var(--accent-lime);width:32px;height:32px;font-size:0.7rem;flex-shrink:0;">${initials}</div>` : ''}
+    <div>
+      ${!isMine ? `<div class="sender-tag">${escapeHtml(msg.sender_name)}</div>` : ''}
+      ${msg.isi_pesan ? `<div class="message-bubble">${escapeHtml(msg.isi_pesan)}</div>` : ''}
+      ${fileHtml}
+      <div class="message-time">${escapeHtml(msg.time_str || '')}</div>
+    </div>`;
+  msgs.appendChild(row);
+  if (typeof renderKridayaIcons === 'function') renderKridayaIcons(row);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  const prevEl = document.getElementById('prev-' + msg.room);
+  const timeEl = document.getElementById('time-' + msg.room);
+  if (prevEl) prevEl.textContent = msg.isi_pesan || ('File: ' + msg.file_name);
+  if (timeEl && msg.time_str) timeEl.textContent = msg.time_str;
+}
+
+function renderAllMessages() {
+  const msgs = document.getElementById('chatMessages');
+  msgs.innerHTML = `<div class="system-msg"><span>Chat dibuka setelah kedua pihak saling approve</span></div>`;
+  renderedIds.clear();
+  const list = getLocalMessages(currentRoom);
+  list.forEach(m => {
+    m.room = currentRoom;
+    appendMessageElement(m);
+  });
+}
+
+async function pollServerMessages() {
+  try {
+    const res = await fetch(`api/chat.php?room=${encodeURIComponent(currentRoom)}&after_id=${lastApiId}`);
+    if (!res.ok) return;
+    const json = await res.json();
+    if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+      json.data.forEach(m => {
+        if (m.id > lastApiId) lastApiId = m.id;
+        saveLocalMessage(currentRoom, m);
+        appendMessageElement(m);
+      });
+    }
+  } catch (e) {}
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const senderName = currentRole === 'event' ? 'Alya Halimah' : ROOMS[currentRoom].name;
+  const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  input.value = '';
+  input.style.height = 'auto';
+
+  let msgObj = {
+    id: Date.now(),
+    room: currentRoom,
+    sender_role: currentRole,
+    sender_name: senderName,
+    isi_pesan: text,
+    time_str: nowStr
+  };
+
+  try {
+    const res = await fetch('api/chat.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ room: currentRoom, sender_role: currentRole, sender_name: senderName, isi_pesan: text })
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && json.message) {
+        msgObj = json.message;
+        if (msgObj.id > lastApiId) lastApiId = msgObj.id;
+      }
+    }
+  } catch (e) {}
+
+  saveLocalMessage(currentRoom, msgObj);
+  appendMessageElement(msgObj);
+  if (bc) bc.postMessage({ type: 'message', payload: msgObj });
+}
+
+function triggerFileUpload() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const senderName = currentRole === 'event' ? 'Alya Halimah' : ROOMS[currentRoom].name;
+    const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    const sizeStr = file.size >= 1048576
+      ? (file.size / 1048576).toFixed(1) + ' MB'
+      : Math.max(1, Math.round(file.size / 1024)) + ' KB';
+
+    let msgObj = null;
+
+    try {
+      const fd = new FormData();
+      fd.append('room', currentRoom);
+      fd.append('sender_role', currentRole);
+      fd.append('sender_name', senderName);
+      fd.append('file', file);
+
+      const res = await fetch('api/chat.php', { method: 'POST', body: fd });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && json.message) {
+          msgObj = json.message;
+          if (msgObj.id > lastApiId) lastApiId = msgObj.id;
+        }
+      }
+    } catch (err) {}
+
+    if (!msgObj) {
+      const dataUrl = file.size < 2 * 1024 * 1024 ? await new Promise(resolve => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.readAsDataURL(file);
+      }) : '';
+
+      msgObj = {
+        id: Date.now(),
+        room: currentRoom,
+        sender_role: currentRole,
+        sender_name: senderName,
+        isi_pesan: '',
+        file_name: file.name,
+        file_size: sizeStr,
+        file_data_url: dataUrl,
+        time_str: nowStr
+      };
+    }
+
+    saveLocalMessage(currentRoom, msgObj);
+    appendMessageElement(msgObj);
+    if (bc) bc.postMessage({ type: 'message', payload: msgObj });
+  };
+  input.click();
+}
+
+if (bc) {
+  bc.onmessage = (ev) => {
+    const { type, payload } = ev.data || {};
+    if (type === 'message' && payload && payload.room === currentRoom) {
+      saveLocalMessage(currentRoom, payload);
+      appendMessageElement(payload);
+    } else if (type === 'mou_update' && payload && payload.room === currentRoom) {
+      loadMouState();
+    } else if (type === 'typing' && payload && payload.room === currentRoom && payload.role !== currentRole) {
+      const ind = document.getElementById('typingIndicator');
+      ind.textContent = `${payload.name} sedang mengetik...`;
+      ind.classList.remove('hidden');
+      clearTimeout(window._typingTimer);
+      window._typingTimer = setTimeout(() => ind.classList.add('hidden'), 1800);
+    }
+  };
+}
+
+// === MoU Editable & Dual QR Barcode Signature ===
+let mouEditing = false;
+
+function mouKey() { return 'kridaya_mou_' + currentRoom; }
+
+function getMouState() {
+  const saved = JSON.parse(localStorage.getItem(mouKey()) || 'null');
+  if (saved) return saved;
+  return {
+    p1: 'TEDxCampus 2025 — diselenggarakan oleh BEM Universitas X, Jawa Barat.',
+    p2: `${ROOMS[currentRoom].name}, berkedudukan di ${ROOMS[currentRoom].meta.split('•')[1]?.trim() || 'Indonesia'}.`,
+    pasal1: `Pihak Kedua menjadi Sponsor pada acara TEDxCampus 2025 dengan nilai sponsorship sebesar ${ROOMS[currentRoom].dealVal} (${ROOMS[currentRoom].dealType}).`,
+    pasal2: 'Menempatkan logo sponsor pada semua materi publikasi, memberikan 1 booth stand kepada sponsor, menyertakan adlibs di setiap sesi, dan mendistribusikan sampling produk.',
+    pasal3: 'Menyerahkan logo, materi branding, dan kebutuhan sponsorship paling lambat H-5 sebelum acara berlangsung.',
+    sigEvent: null,
+    sigSponsor: null
+  };
+}
+
+function saveMouState(state) {
+  localStorage.setItem(mouKey(), JSON.stringify(state));
+  if (bc) bc.postMessage({ type: 'mou_update', payload: { room: currentRoom } });
+}
+
+function generateQrSvg(seedText) {
+  const size = 21;
+  let hash = 2166136261;
+  for (let i = 0; i < seedText.length; i++) {
+    hash ^= seedText.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const isFinder = (r, c) =>
+    (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+  const finderOn = (r, c) => {
+    const lr = r >= size - 7 ? r - (size - 7) : r;
+    const lc = c >= size - 7 ? c - (size - 7) : c;
+    return lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+  };
+  let rects = '';
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      let dark = false;
+      if (isFinder(r, c)) {
+        dark = finderOn(r, c);
+      } else {
+        hash = Math.imul(hash ^ (r * 31 + c * 17), 16777619);
+        dark = ((hash >>> 0) % 100) < 46;
+      }
+      if (dark) rects += `<rect x="${c * 4 + 4}" y="${r * 4 + 4}" width="4" height="4" fill="#0F291E"/>`;
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 92 92" style="background:white;border:1px solid #D9DDD2;border-radius:8px;">${rects}</svg>`;
+}
+
+function loadMouState() {
+  const s = getMouState();
+  document.getElementById('mou-p1').textContent = s.p1;
+  document.getElementById('mou-p2').textContent = s.p2;
+  document.getElementById('mou-pasal1').textContent = s.pasal1;
+  document.getElementById('mou-pasal2').textContent = s.pasal2;
+  document.getElementById('mou-pasal3').textContent = s.pasal3;
+
+  ['event', 'sponsor'].forEach(side => {
+    const sig = side === 'event' ? s.sigEvent : s.sigSponsor;
+    const qrBox = document.getElementById('sig-qr-' + side);
+    const metaBox = document.getElementById('sig-meta-' + side);
+    const actionBox = document.getElementById('sig-action-' + side);
+    if (sig) {
+      qrBox.innerHTML = generateQrSvg(sig.code + sig.name);
+      metaBox.innerHTML = `<div style="font-weight:700;color:var(--success);">✓ ${escapeHtml(sig.name)}</div><div style="font-size:0.68rem;color:var(--gray-400);font-family:var(--font-mono);">${sig.code} • ${sig.time}</div>`;
+      actionBox.classList.add('hidden');
+    } else {
+      qrBox.innerHTML = '<span style="font-size:0.75rem;color:var(--gray-400);">Belum ditandatangani</span>';
+      metaBox.innerHTML = '';
+      actionBox.classList.remove('hidden');
+    }
+  });
+
+  const count = (s.sigEvent ? 1 : 0) + (s.sigSponsor ? 1 : 0);
+  const badge = document.getElementById('mou-status-badge');
+  if (count === 2) {
+    badge.className = 'badge badge-success';
+    badge.textContent = 'Resmi Ditandatangani (2/2)';
+  } else if (count === 1) {
+    badge.className = 'badge badge-info';
+    badge.textContent = 'Menunggu TTD Pihak Lain (1/2)';
+  } else {
+    badge.className = 'badge badge-warning';
+    badge.textContent = 'Draft — Belum Ditandatangani (0/2)';
+  }
+}
+
+function toggleMouEdit() {
+  mouEditing = !mouEditing;
+  const btn = document.getElementById('mou-edit-toggle');
+  const fields = document.querySelectorAll('.mou-editable');
+  fields.forEach(el => {
+    el.contentEditable = mouEditing ? 'true' : 'false';
+    el.style.background = mouEditing ? 'white' : 'transparent';
+    el.style.border = mouEditing ? '1.5px solid var(--primary)' : 'none';
+  });
+  if (mouEditing) {
+    btn.textContent = 'Simpan Draft MoU';
+    btn.className = 'btn btn-primary btn-sm';
+    document.getElementById('mou-pasal1').focus();
+  } else {
+    const s = getMouState();
+    s.p1 = document.getElementById('mou-p1').textContent.trim();
+    s.p2 = document.getElementById('mou-p2').textContent.trim();
+    s.pasal1 = document.getElementById('mou-pasal1').textContent.trim();
+    s.pasal2 = document.getElementById('mou-pasal2').textContent.trim();
+    s.pasal3 = document.getElementById('mou-pasal3').textContent.trim();
+    saveMouState(s);
+    btn.textContent = 'Edit Template MoU';
+    btn.className = 'btn btn-ghost btn-sm';
+  }
+}
+
+function signMou(side) {
+  if (mouEditing) toggleMouEdit();
+  const input = document.getElementById('sig-input-' + side);
+  const signerName = (input.value || '').trim();
+  if (!signerName) { alert('Isi nama penandatangan terlebih dahulu!'); return; }
+
+  const s = getMouState();
+  const code = 'SIG-' + (side === 'event' ? 'EVT' : 'SPN') + '-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+  const time = new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const sigObj = { name: signerName, code, time };
+
+  if (side === 'event') s.sigEvent = sigObj;
+  else s.sigSponsor = sigObj;
+
+  saveMouState(s);
+  loadMouState();
+}
+
+function resetMouDemo() {
+  const s = getMouState();
+  s.sigEvent = null;
+  s.sigSponsor = null;
+  saveMouState(s);
+  loadMouState();
+}
+
+function openMeetingModal() {
+  document.getElementById('meeting-modal').classList.remove('hidden');
+}
+
+async function sendMeetingInvite() {
+  const title = document.getElementById('mt-title').value.trim();
+  const date = document.getElementById('mt-date').value;
+  const time = document.getElementById('mt-time').value;
+  const platform = document.getElementById('mt-platform').value;
+  const link = document.getElementById('mt-link').value.trim();
+  if (!title || !date || !time) { alert('Lengkapi judul, tanggal, dan jam meeting!'); return; }
+
+  const senderName = currentRole === 'event' ? 'Alya Halimah' : ROOMS[currentRoom].name;
+  const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  const meeting = { title, date, time, platform, link };
+  const summaryText = `[Meeting] ${title} — ${date} ${time} WIB (${platform}) ${link}`;
+
+  const msgObj = {
+    id: Date.now(),
+    room: currentRoom,
+    sender_role: currentRole,
+    sender_name: senderName,
+    isi_pesan: '',
+    meeting,
+    time_str: nowStr
+  };
+
+  try {
+    await fetch('api/chat.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ room: currentRoom, sender_role: currentRole, sender_name: senderName, isi_pesan: summaryText })
+    });
+  } catch (e) {}
+
+  saveLocalMessage(currentRoom, msgObj);
+  appendMessageElement(msgObj);
+  if (bc) bc.postMessage({ type: 'message', payload: msgObj });
+  document.getElementById('meeting-modal').classList.add('hidden');
+}
+
+function openMoU() {
+  loadMouState();
+  document.getElementById('mou-modal').classList.remove('hidden');
+}
+
+window.addEventListener('storage', (e) => {
+  if (e.key === storageKey(currentRoom)) renderAllMessages();
+});
+
+function onTyping(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  if (bc) {
+    bc.postMessage({
+      type: 'typing',
+      payload: {
+        room: currentRoom,
+        role: currentRole,
+        name: currentRole === 'event' ? 'Alya Halimah' : ROOMS[currentRoom].name
+      }
+    });
+  }
+}
+
+function handleEnter(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function switchChatTab(el) {
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function openChat(roomKey, el) {
+  currentRoom = roomKey;
+  lastApiId = 0;
+  document.querySelectorAll('.chat-list-item').forEach(item => item.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const r = ROOMS[roomKey];
+  document.getElementById('header-avatar').textContent = r.avatar;
+  document.getElementById('header-name').textContent = r.name;
+  document.getElementById('header-meta').textContent = r.meta;
+  document.getElementById('deal-type').textContent = r.dealType;
+  document.getElementById('deal-val').textContent = r.dealVal;
+  setRole(currentRole);
+  pollServerMessages();
+}
+
+function filterChatList(q) {
+  const term = q.toLowerCase();
+  document.querySelectorAll('.chat-list-item').forEach(el => {
+    el.style.display = el.textContent.toLowerCase().includes(term) ? 'flex' : 'none';
+  });
+}
+
+function openMilestone() { window.location.href = 'milestone.html'; }
+
+renderAllMessages();
+pollServerMessages();
+setInterval(pollServerMessages, 1500);
+</script>
+<script src="js/icons.js"></script>
+</body>
+</html>
