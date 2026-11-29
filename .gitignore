@@ -2,3 +2,4 @@
 uploads/
 .env
 *.log
+api/db_credentials.php

@@ -70,4 +70,42 @@ function renderKridayaIcons(root = document) {
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => renderKridayaIcons());
+function initMobileSidebar() {
+  const sidebar = document.querySelector('.sidebar');
+  const navbar = document.querySelector('.navbar');
+  const brand = navbar ? navbar.querySelector('.navbar-brand') : null;
+  if (!sidebar || !navbar || !brand || document.getElementById('mobileMenuBtn')) return;
+
+  const btn = document.createElement('button');
+  btn.id = 'mobileMenuBtn';
+  btn.type = 'button';
+  btn.className = 'mobile-menu-btn';
+  btn.setAttribute('aria-label', 'Buka menu');
+  btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
+
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'display:flex;align-items:center;';
+  brand.parentNode.insertBefore(wrap, brand);
+  wrap.appendChild(btn);
+  wrap.appendChild(brand);
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'mobile-sidebar-backdrop';
+  document.body.appendChild(backdrop);
+
+  const toggle = () => {
+    const open = sidebar.classList.toggle('open');
+    backdrop.classList.toggle('open', open);
+  };
+  btn.addEventListener('click', toggle);
+  backdrop.addEventListener('click', toggle);
+  sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    sidebar.classList.remove('open');
+    backdrop.classList.remove('open');
+  }));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderKridayaIcons();
+  initMobileSidebar();
+});

@@ -1,5 +1,8 @@
 <?php
-
+/**
+ * KRIDAYA – Konfigurasi Database & Helper Response
+ * Default XAMPP: host=localhost, user=root, pass=''
+ */
 
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
@@ -11,11 +14,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-$DB_HOST = '127.0.0.1';
-$DB_PORT = '3306';
-$DB_NAME = 'kridaya_db';
-$DB_USER = 'root';
-$DB_PASS = ''; // Di XAMPP default kosong; isi saat deploy ke hosting
+// Default lokal XAMPP; otomatis ditimpa jika file api/db_credentials.php ada (untuk InfinityFree/Hosting)
+$db = [
+    'host' => '127.0.0.1',
+    'port' => '3306',
+    'name' => 'kridaya_db',
+    'user' => 'root',
+    'pass' => '',
+];
+if (file_exists(__DIR__ . '/db_credentials.php')) {
+    $custom = require __DIR__ . '/db_credentials.php';
+    if (is_array($custom)) {
+        $db = array_merge($db, $custom);
+    }
+}
+
+$DB_HOST = $db['host'];
+$DB_PORT = $db['port'];
+$DB_NAME = $db['name'];
+$DB_USER = $db['user'];
+$DB_PASS = $db['pass'];
 
 try {
     $pdo = new PDO(

@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin – KriDaya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .admin-table-wrap { overflow-x: auto; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .admin-table th { text-align: left; padding: 12px 16px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-500); border-bottom: 1px solid var(--gray-200); background: var(--gray-50); }
+    .admin-table td { padding: 14px 16px; border-bottom: 1px solid var(--gray-100); vertical-align: middle; }
+    .admin-table tr:hover td { background: rgba(239, 245, 223, 0.35); }
+    .verify-card { background: rgba(255,255,255,0.88); backdrop-filter: blur(12px); border: 1px solid rgba(15,41,30,0.09); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .doc-item-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: var(--radius-md); background: var(--gray-50); border: 1px solid var(--gray-200); font-size: 0.8rem; flex-wrap: wrap; }
+    .flag-pill { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: #FEE2E2; color: #DC2626; }
+    .admin-login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .admin-login-card { width: 100%; max-width: 420px; background: rgba(255,255,255,0.92); backdrop-filter: blur(18px); border: 1px solid rgba(15,41,30,0.1); border-radius: var(--radius-xl); padding: 36px; box-shadow: var(--shadow-xl); }
+    .reject-reason-box { background: #FEE2E2; border-left: 3px solid var(--danger); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 10px 14px; font-size: 0.8rem; color: #991B1B; }
+  </style>
+</head>
+<body>
+
+<!-- ===== ADMIN LOGIN GATE ===== -->
+<div id="admin-login-view" class="admin-login-screen">
+  <div class="admin-login-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;">
+      <img src="assets/logo-mark.png" alt="KriDaya" class="brand-logo-img" />
+      <span style="font-size:1.3rem;font-weight:800;color:var(--primary);">KriDaya</span>
+      <span class="badge badge-secondary">ADMIN</span>
+    </div>
+    <h3 style="color:var(--gray-900);">Masuk Panel Admin</h3>
+    <p class="text-sm text-muted mt-1 mb-6">Khusus tim verifikasi &amp; operasional KriDaya.</p>
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="form-group">
+        <label class="form-label">Email Admin</label>
+        <input type="email" id="adm-email" class="form-control" value="admin@kridaya.id" placeholder="admin@kridaya.id" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="adm-pass" class="form-control" value="admin123" placeholder="••••••••" onkeydown="if(event.key==='Enter') handleAdminLogin()" />
+      </div>
+      <div id="adm-login-err" class="form-error hidden"></div>
+      <button class="btn btn-primary btn-full btn-lg mt-2" onclick="handleAdminLogin()">Masuk ke Panel Admin</button>
+    </div>
+
+    <div style="margin-top:18px;padding:12px;border-radius:var(--radius-md);background:var(--primary-50);font-size:0.78rem;color:var(--primary);">
+      <strong>Akun Demo Admin:</strong><br/>
+      Email: <code>admin@kridaya.id</code> · Password: <code>admin123</code>
+    </div>
+    <div class="text-center mt-4">
+      <a href="index.html" class="text-xs text-muted">← Kembali ke Halaman Utama</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN APP SHELL ===== -->
+<div id="admin-app-view" class="hidden">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <img src="assets/logo-mark.png" alt="KriDaya" class="brand-logo-img" />
+      KriDaya <span class="badge badge-secondary" style="font-size:0.7rem;">ADMIN</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <button class="btn-icon" onclick="toggleAdminNotif()" style="position:relative;" title="Notifikasi Admin">
+        <span class="kr-icon" data-icon="bell"></span>
+        <span id="adm-notif-dot" style="position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 4px;background:var(--danger);color:white;font-size:0.65rem;font-weight:800;border-radius:999px;display:flex;align-items:center;justify-content:center;border:2px solid white;">3</span>
+      </button>
+      <a href="index.html" class="btn btn-ghost btn-sm">Lihat Website</a>
+      <button class="btn btn-outline btn-sm" onclick="handleAdminLogout()">Keluar</button>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Administrasi</div>
+      <a href="#verifikasi" class="sidebar-nav-item active" id="nav-verifikasi" onclick="showSection('verifikasi', event)">
+        <span class="nav-icon"><span class="kr-icon" data-icon="shield"></span></span> Verifikasi Akun
+        <span class="nav-badge" id="side-pending-badge">0</span>
+      </a>
+      <a href="#deals" class="sidebar-nav-item" id="nav-deals" onclick="showSection('deals', event)">
+        <span class="nav-icon"><span class="kr-icon" data-icon="handshake"></span></span> Monitoring Deals &amp; MoU
+      </a>
+      <a href="#pengguna" class="sidebar-nav-item" id="nav-pengguna" onclick="showSection('pengguna', event)">
+        <span class="nav-icon"><span class="kr-icon" data-icon="users"></span></span> Pengguna &amp; Paket
+      </a>
+      <a href="#audit" class="sidebar-nav-item" id="nav-audit" onclick="showSection('audit', event)">
+        <span class="nav-icon"><span class="kr-icon" data-icon="clipboard"></span></span> Log Audit
+      </a>
+    </div>
+    <div class="sidebar-profile">
+      <div class="sidebar-profile-inner">
+        <div class="avatar">AD</div>
+        <div>
+          <div style="font-weight:700;font-size:0.875rem;">Admin KriDaya</div>
+          <div style="font-size:0.75rem;">admin@kridaya.id</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- Stats Row -->
+    <div class="grid grid-4 gap-4 mb-8">
+      <div class="stat-card">
+        <div class="stat-label">MENUNGGU VERIFIKASI</div>
+        <div class="stat-value" id="st-pending">–</div>
+        <div class="stat-change" id="st-overdue" style="color:var(--danger);">0 melewati SLA 24 jam</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">AKUN TERVERIFIKASI</div>
+        <div class="stat-value" id="st-verified" style="color:var(--success);">–</div>
+        <div class="stat-change up" id="st-roles">Event &amp; Sponsor aktif</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">AKUN DITOLAK</div>
+        <div class="stat-value" id="st-rejected">–</div>
+        <div class="stat-change" style="color:var(--gray-500);">Disertai alasan penolakan</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">PENGGUNA PRO</div>
+        <div class="stat-value" id="st-pro" style="color:var(--primary);">–</div>
+        <div class="stat-change" style="color:var(--gray-500);">Aktivasi paket manual</div>
+      </div>
+    </div>
+
+    <!-- SECTION 1: VERIFIKASI AKUN -->
+    <section id="sec-verifikasi">
+      <div class="page-header-row" style="flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 style="color:var(--gray-900);">Antrean Verifikasi Akun</h2>
+          <p class="mt-1">Lihat &amp; unduh dokumen pendaftaran, cari akun secara cepat, lalu setujui atau tolak dengan alasan.</p>
+        </div>
+        <div class="tabs">
+          <div class="tab-item active" id="vtab-pending" onclick="loadVerifications('pending')">Menunggu</div>
+          <div class="tab-item" id="vtab-verified" onclick="loadVerifications('verified')">Terverifikasi</div>
+          <div class="tab-item" id="vtab-rejected" onclick="loadVerifications('rejected')">Ditolak</div>
+        </div>
+      </div>
+
+      <!-- Quick Search & Role Filter -->
+      <div style="display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap;align-items:center;">
+        <div class="search-bar" style="flex:1;min-width:240px;padding:9px 14px;">
+          <span class="search-icon"><span class="kr-icon" data-icon="search"></span></span>
+          <input type="text" id="verify-search-input" placeholder="Cari cepat nama event, usaha, PIC, email, atau provinsi..." oninput="applyVerifyFilter()" />
+        </div>
+        <select id="verify-role-filter" class="form-control form-select" style="width:180px;padding:9px 34px 9px 12px;font-size:0.85rem;" onchange="applyVerifyFilter()">
+          <option value="all">Semua Peran</option>
+          <option value="event">Pengelola Event</option>
+          <option value="sponsor">Pihak Sponsor</option>
+        </select>
+      </div>
+
+      <div id="verifications-list" style="display:flex;flex-direction:column;gap:16px;"></div>
+    </section>
+
+    <!-- SECTION 2: MONITORING DEALS & MOU -->
+    <section id="sec-deals" class="hidden">
+      <div class="page-header">
+        <h2 style="color:var(--gray-900);">Monitoring Deals &amp; Cek MoU</h2>
+        <p class="mt-1">Pantau kerjasama berjalan, peringatan tenggat, serta periksa isi MoU dan QR Tanda Tangan kedua pihak.</p>
+      </div>
+      <div class="card">
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Sponsor</th>
+                <th>Nilai</th>
+                <th>Status</th>
+                <th>Penanda</th>
+                <th>Dokumen MoU</th>
+              </tr>
+            </thead>
+            <tbody id="deals-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: PENGGUNA & PAKET -->
+    <section id="sec-pengguna" class="hidden">
+      <div class="page-header-row" style="flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 style="color:var(--gray-900);">Manajemen Pengguna &amp; Paket</h2>
+          <p class="mt-1">Aktifkan paket Pro secara manual selama payment gateway belum aktif (tercatat di Log Audit).</p>
+        </div>
+        <div class="search-bar" style="max-width:280px;padding:8px 14px;">
+          <span class="search-icon"><span class="kr-icon" data-icon="search"></span></span>
+          <input type="text" placeholder="Cari nama atau email..." oninput="filterUsers(this.value)" />
+        </div>
+      </div>
+      <div class="card">
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Akun</th>
+                <th>Peran</th>
+                <th>Event / Usaha</th>
+                <th>Status</th>
+                <th>Paket</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: LOG AUDIT -->
+    <section id="sec-audit" class="hidden">
+      <div class="page-header">
+        <h2 style="color:var(--gray-900);">Log Audit Admin</h2>
+        <p class="mt-1">Rekam jejak seluruh keputusan verifikasi dan perubahan paket demi transparansi platform.</p>
+      </div>
+      <div class="card">
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Admin</th>
+                <th>Aksi</th>
+                <th>Target</th>
+                <th>Catatan / Alasan</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Drawer Notifikasi Admin -->
+<div id="adm-notif-panel" class="detail-drawer" style="width:min(400px, 100vw);">
+  <div class="drawer-header">
+    <div>
+      <h4 style="color:var(--gray-900);">Notifikasi Admin</h4>
+      <div class="text-xs text-muted" id="adm-notif-sub">3 notifikasi belum dibaca</div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button class="btn btn-ghost btn-sm" onclick="markAllAdminNotifs()" style="font-size:0.72rem;padding:5px 10px;">Tandai dibaca</button>
+      <button class="btn-icon" onclick="toggleAdminNotif()">✕</button>
+    </div>
+  </div>
+  <div id="adm-notif-list" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px;flex:1;overflow-y:auto;"></div>
+</div>
+<div id="adm-notif-overlay" class="hidden" onclick="toggleAdminNotif()" style="position:fixed;inset:0;background:rgba(15,41,30,0.35);backdrop-filter:blur(2px);z-index:499;"></div>
+
+<!-- Modal Preview Dokumen -->
+<div class="modal-overlay hidden" id="doc-preview-modal">
+  <div class="modal" style="max-width:580px;">
+    <div class="modal-header">
+      <div>
+        <h3 style="color:var(--gray-900);" id="doc-prev-title">Pratinjau Dokumen</h3>
+        <div class="text-xs text-muted mt-1" id="doc-prev-filename"></div>
+      </div>
+      <button class="btn-icon" onclick="document.getElementById('doc-preview-modal').classList.add('hidden')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:white;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:24px;min-height:220px;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--primary);padding-bottom:12px;">
+          <div>
+            <div style="font-weight:800;font-size:0.95rem;color:var(--primary);" id="doc-prev-entity"></div>
+            <div class="text-xs text-muted" id="doc-prev-type"></div>
+          </div>
+          <span class="badge badge-primary">Dokumen Pendaftaran</span>
+        </div>
+        <p id="doc-prev-summary" style="font-size:0.88rem;line-height:1.8;color:var(--gray-700);"></p>
+        <div style="margin-top:auto;padding-top:12px;border-top:1px dashed var(--gray-200);font-size:0.75rem;color:var(--gray-500);display:flex;justify-content:space-between;">
+          <span>Format: PDF / Terlampir di KriDaya</span>
+          <span>Siap diverifikasi Admin</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('doc-preview-modal').classList.add('hidden')">Tutup</button>
+      <button class="btn btn-primary" id="doc-prev-download-btn"><span class="kr-icon" data-icon="download"></span> Unduh Dokumen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Cek MoU & QR TTD -->
+<div class="modal-overlay hidden" id="admin-mou-modal">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-header">
+      <div>
+        <h3 style="color:var(--gray-900);">Pemeriksaan MoU &amp; TTD Digital</h3>
+        <div class="flex items-center gap-2 mt-2">
+          <span class="text-xs text-muted" id="adm-mou-num"></span>
+          <span class="badge badge-success" id="adm-mou-status"></span>
+        </div>
+      </div>
+      <button class="btn-icon" onclick="document.getElementById('admin-mou-modal').classList.add('hidden')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:20px;font-size:0.85rem;line-height:1.8;color:var(--gray-700);">
+        <p><strong>Pihak Pertama (Event):</strong> <span id="adm-mou-ev"></span></p>
+        <p class="mt-2"><strong>Pihak Kedua (Sponsor):</strong> <span id="adm-mou-sp"></span></p>
+        <p class="mt-3"><strong>Pasal 1 — Ruang Lingkup &amp; Nilai:</strong><br/><span id="adm-mou-p1"></span></p>
+        <p class="mt-2"><strong>Pasal 2 — Kewajiban &amp; Pemenuhan:</strong><br/><span id="adm-mou-p2"></span></p>
+
+        <div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center;">
+          <div style="background:white;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;">
+            <div style="font-size:0.72rem;font-weight:700;color:var(--gray-500);margin-bottom:8px;">QR TTD PIHAK EVENT</div>
+            <div id="adm-qr-ev" style="display:flex;justify-content:center;"></div>
+            <div id="adm-sig-ev" class="mt-2" style="font-size:0.75rem;"></div>
+          </div>
+          <div style="background:white;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:14px;">
+            <div style="font-size:0.72rem;font-weight:700;color:var(--gray-500);margin-bottom:8px;">QR TTD PIHAK SPONSOR</div>
+            <div id="adm-qr-sp" style="display:flex;justify-content:center;"></div>
+            <div id="adm-sig-sp" class="mt-2" style="font-size:0.75rem;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('admin-mou-modal').classList.add('hidden')">Tutup</button>
+      <button class="btn btn-primary" onclick="window.print()">Cetak / Unduh MoU</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tolak dengan Keterangan -->
+<div class="modal-overlay hidden" id="reject-modal">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-header">
+      <h3 style="color:var(--danger);">Tolak Verifikasi Akun</h3>
+      <button class="btn-icon" onclick="closeRejectModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="text-sm mb-3">Berikan keterangan penolakan untuk <strong id="reject-target-name"></strong> (wajib diisi agar pendaftar dapat memperbaiki berkas):</p>
+      <textarea class="form-control" id="reject-note" rows="3" placeholder="cth. Tanda tangan di surat izin kurang jelas / Nomor NIB tidak ditemukan di sistem OSS..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeRejectModal()">Batal</button>
+      <button class="btn btn-danger" onclick="confirmReject()">Tolak &amp; Kirim Keterangan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentVStatus = 'pending';
+let rejectUserId = null;
+let verificationsCache = [];
+let dealsCache = [];
+let allUsersCache = [];
+
+let adminNotifs = [
+  { id: 1, icon: 'shield', bg: 'var(--primary-50)', title: '2 Pendaftar Baru Menunggu Verifikasi', desc: 'Festival Inovasi Mahasiswa 2025 & Kopi Senja Nusantara perlu dicek dokumennya.', time: 'Baru saja', unread: true, section: 'verifikasi' },
+  { id: 2, icon: 'handshake', bg: '#DCFCE7', title: 'MoU TEDxCampus × FoodNest Lengkap (2/2)', desc: 'Kedua pihak telah menandatangani MoU dengan QR digital. Siap diaudit.', time: '1 jam lalu', unread: true, section: 'deals' },
+  { id: 3, icon: 'clock', bg: '#FEF9C3', title: '1 MoU Menunggu TTD Sponsor', desc: 'TechnoFest ITB 2025 × TechSpace Co. baru ditandatangani 1 pihak.', time: '3 jam lalu', unread: true, section: 'deals' }
+];
+
+// === LOGIN ADMIN ===
+async function handleAdminLogin() {
+  const email = document.getElementById('adm-email').value.trim();
+  const password = document.getElementById('adm-pass').value;
+  const errEl = document.getElementById('adm-login-err');
+  errEl.classList.add('hidden');
+
+  let ok = false;
+  try {
+    const res = await fetch('api/admin.php?action=login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const json = await res.json();
+    ok = res.ok && json.success;
+    if (!ok) {
+      errEl.textContent = json.message || 'Email atau password admin salah.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+  } catch (e) {
+    ok = (email.toLowerCase() === 'admin@kridaya.id' && password === 'admin123');
+    if (!ok) {
+      errEl.textContent = 'Email atau password admin salah.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+  }
+
+  sessionStorage.setItem('kridaya_admin_logged_in', '1');
+  enterAdminApp();
+}
+
+function handleAdminLogout() {
+  sessionStorage.removeItem('kridaya_admin_logged_in');
+  document.getElementById('admin-app-view').classList.add('hidden');
+  document.getElementById('admin-login-view').classList.remove('hidden');
+}
+
+function enterAdminApp() {
+  document.getElementById('admin-login-view').classList.add('hidden');
+  document.getElementById('admin-app-view').classList.remove('hidden');
+  loadStats();
+  loadVerifications('pending');
+  renderAdminNotifs();
+  if (typeof renderKridayaIcons === 'function') renderKridayaIcons();
+  if (typeof initMobileSidebar === 'function') initMobileSidebar();
+}
+
+// === NOTIFIKASI ADMIN ===
+function renderAdminNotifs() {
+  const unread = adminNotifs.filter(n => n.unread).length;
+  const dot = document.getElementById('adm-notif-dot');
+  const sub = document.getElementById('adm-notif-sub');
+  dot.textContent = unread;
+  dot.classList.toggle('hidden', unread === 0);
+  sub.textContent = unread > 0 ? `${unread} notifikasi belum dibaca` : 'Semua notifikasi sudah dibaca';
+
+  const list = document.getElementById('adm-notif-list');
+  list.innerHTML = adminNotifs.map(n => `
+    <div class="notification-item ${n.unread ? 'unread' : ''}" onclick="clickAdminNotif(${n.id})" style="border:1px solid ${n.unread ? 'var(--primary-100)' : 'var(--gray-100)'};">
+      <div class="notification-icon" style="background:${n.bg};"><span class="kr-icon" data-icon="${n.icon}"></span></div>
+      <div style="flex:1;min-width:0;">
+        <div class="font-semibold text-sm" style="color:var(--gray-900);">${n.title}</div>
+        <div class="text-xs text-muted mt-1">${n.desc}</div>
+        <div class="text-xs text-primary font-semibold mt-2">${n.time} · Buka →</div>
+      </div>
+    </div>
+  `).join('');
+  if (typeof renderKridayaIcons === 'function') renderKridayaIcons(list);
+}
+
+function toggleAdminNotif() {
+  document.getElementById('adm-notif-panel').classList.toggle('open');
+  document.getElementById('adm-notif-overlay').classList.toggle('hidden');
+  renderAdminNotifs();
+}
+
+function clickAdminNotif(id) {
+  const n = adminNotifs.find(x => x.id === id);
+  if (n) {
+    n.unread = false;
+    toggleAdminNotif();
+    showSection(n.section);
+  }
+}
+
+function markAllAdminNotifs() {
+  adminNotifs.forEach(n => n.unread = false);
+  renderAdminNotifs();
+}
+
+// === NAVIGASI SECTION ===
+function showSection(name, ev) {
+  if (ev) ev.preventDefault();
+  ['verifikasi', 'deals', 'pengguna', 'audit'].forEach(s => {
+    document.getElementById('sec-' + s).classList.toggle('hidden', s !== name);
+    document.getElementById('nav-' + s).classList.toggle('active', s === name);
+  });
+  if (name === 'verifikasi') loadVerifications(currentVStatus);
+  if (name === 'deals') loadDeals();
+  if (name === 'pengguna') loadUsers();
+  if (name === 'audit') loadAudit();
+}
+
+async function loadStats() {
+  try {
+    const res = await fetch('api/admin.php?action=stats');
+    const json = await res.json();
+    if (!json.success) return;
+    const d = json.data;
+    document.getElementById('st-pending').textContent = d.pending;
+    document.getElementById('st-overdue').textContent = d.overdue > 0 ? `${d.overdue} melewati SLA 24 jam` : 'Semua masih dalam SLA 24 jam';
+    document.getElementById('st-verified').textContent = d.verified;
+    document.getElementById('st-roles').textContent = `${d.events} Event · ${d.sponsors} Sponsor`;
+    document.getElementById('st-rejected').textContent = d.rejected;
+    document.getElementById('st-pro').textContent = d.pro_users;
+    document.getElementById('side-pending-badge').textContent = d.pending;
+  } catch (e) {}
+}
+
+// === VERIFIKASI + QUICK SEARCH + VIEW & DOWNLOAD DOKUMEN ===
+async function loadVerifications(status = 'pending') {
+  currentVStatus = status;
+  ['pending', 'verified', 'rejected'].forEach(s => {
+    document.getElementById('vtab-' + s).classList.toggle('active', s === status);
+  });
+  const box = document.getElementById('verifications-list');
+  box.innerHTML = '<div class="text-sm text-muted">Memuat data...</div>';
+  try {
+    const res = await fetch('api/admin.php?action=verifications&status=' + status);
+    const json = await res.json();
+    verificationsCache = json.data || [];
+    applyVerifyFilter();
+  } catch (e) {
+    box.innerHTML = '<div class="alert alert-danger">Gagal memuat data dari api/admin.php</div>';
+  }
+}
+
+function applyVerifyFilter() {
+  const q = (document.getElementById('verify-search-input').value || '').toLowerCase().trim();
+  const roleF = document.getElementById('verify-role-filter').value;
+  const filtered = verificationsCache.filter(item => {
+    const matchRole = roleF === 'all' || item.role === roleF;
+    const hay = `${item.entity_name} ${item.pic_name} ${item.email} ${item.category} ${item.location} ${item.extra}`.toLowerCase();
+    return matchRole && (!q || hay.includes(q));
+  });
+  renderVerificationCards(filtered);
+}
+
+function renderVerificationCards(list) {
+  const box = document.getElementById('verifications-list');
+  if (list.length === 0) {
+    box.innerHTML = `<div class="card"><div class="card-body text-center text-muted">Tidak ada akun yang cocok dengan filter / pencarian.</div></div>`;
+    return;
+  }
+  box.innerHTML = list.map((item, idx) => `
+    <div class="verify-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h4 style="color:var(--gray-900);">${item.entity_name}</h4>
+            <span class="badge ${item.role === 'event' ? 'badge-primary' : 'badge-secondary'}">${item.role === 'event' ? 'Event' : 'Sponsor'}</span>
+            ${item.overdue ? '<span class="flag-pill">Melewati SLA 24 Jam</span>' : ''}
+          </div>
+          <div class="text-xs text-muted mt-1">PIC: <strong>${item.pic_name}</strong> · ${item.email} · ${item.no_wa}</div>
+          <div class="text-xs text-muted mt-1">${item.category} · ${item.location} · ${item.extra}</div>
+        </div>
+        <div class="flex gap-2">
+          ${currentVStatus !== 'verified' ? `<button class="btn btn-primary btn-sm" onclick="decideUser(${item.user_id}, 'verified')">✓ Setujui Akun</button>` : '<span class="badge badge-success">Terverifikasi</span>'}
+          ${currentVStatus !== 'rejected' ? `<button class="btn btn-danger btn-sm" onclick="openRejectModal(${item.user_id}, '${item.entity_name.replace(/'/g, '')}')">✕ Tolak</button>` : '<span class="badge badge-danger">Ditolak</span>'}
+        </div>
+      </div>
+
+      <p class="text-sm" style="color:var(--gray-700);">${item.description}</p>
+
+      ${item.status === 'rejected' && item.rejection_note ? `<div class="reject-reason-box"><strong>Keterangan Penolakan:</strong> ${item.rejection_note}</div>` : ''}
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:0.72rem;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.06em;">Dokumen Pendaftaran</div>
+        ${item.docs.map((d, dIdx) => `
+          <div class="doc-item-box">
+            <div class="flex items-center gap-2">
+              <span class="kr-icon" data-icon="file"></span>
+              <div>
+                <div style="font-weight:700;color:var(--gray-900);">${d.type}</div>
+                <div class="text-xs text-muted">${d.name}</div>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button class="btn btn-ghost btn-sm" onclick="previewDoc(${item.user_id}, ${dIdx})"><span class="kr-icon" data-icon="eye"></span> Lihat</button>
+              <button class="btn btn-outline btn-sm" onclick="downloadDoc(${item.user_id}, ${dIdx})"><span class="kr-icon" data-icon="download"></span> Unduh</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+  if (typeof renderKridayaIcons === 'function') renderKridayaIcons(box);
+}
+
+function previewDoc(userId, docIdx) {
+  const item = verificationsCache.find(u => u.user_id === userId);
+  if (!item || !item.docs[docIdx]) return;
+  const doc = item.docs[docIdx];
+  document.getElementById('doc-prev-title').textContent = doc.type;
+  document.getElementById('doc-prev-filename').textContent = doc.name;
+  document.getElementById('doc-prev-entity').textContent = item.entity_name;
+  document.getElementById('doc-prev-type').textContent = `${item.role === 'event' ? 'Pengelola Event' : 'Pihak Sponsor'} · PIC: ${item.pic_name} (${item.email})`;
+  document.getElementById('doc-prev-summary').textContent = doc.summary;
+  document.getElementById('doc-prev-download-btn').onclick = () => downloadDoc(userId, docIdx);
+  document.getElementById('doc-preview-modal').classList.remove('hidden');
+  if (typeof renderKridayaIcons === 'function') renderKridayaIcons(document.getElementById('doc-preview-modal'));
+}
+
+function downloadDoc(userId, docIdx) {
+  const item = verificationsCache.find(u => u.user_id === userId);
+  if (!item || !item.docs[docIdx]) return;
+  const doc = item.docs[docIdx];
+  const content = [
+    '==========================================',
+    'DOKUMEN PENDAFTARAN KRIDAYA',
+    '==========================================',
+    'Jenis Dokumen : ' + doc.type,
+    'Nama File     : ' + doc.name,
+    'Event / Usaha : ' + item.entity_name,
+    'Peran         : ' + item.role.toUpperCase(),
+    'PIC           : ' + item.pic_name,
+    'Email         : ' + item.email,
+    'WhatsApp      : ' + item.no_wa,
+    'Lokasi        : ' + item.location,
+    'Info Legal    : ' + item.extra,
+    '------------------------------------------',
+    doc.summary
+  ].join('\n');
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = doc.name.replace(/\.pdf$/i, '') + '_ringkasan.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function decideUser(userId, status, note = '') {
+  const res = await fetch('api/admin.php?action=decide', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user_id: userId, status, note })
+  });
+  const json = await res.json();
+  if (json.success) {
+    await loadStats();
+    await loadVerifications(currentVStatus);
+  } else {
+    alert(json.message || 'Gagal menyimpan keputusan.');
+  }
+}
+
+function openRejectModal(userId, name) {
+  rejectUserId = userId;
+  document.getElementById('reject-target-name').textContent = name;
+  document.getElementById('reject-note').value = '';
+  document.getElementById('reject-modal').classList.remove('hidden');
+}
+function closeRejectModal() { document.getElementById('reject-modal').classList.add('hidden'); }
+async function confirmReject() {
+  const note = document.getElementById('reject-note').value.trim();
+  if (!note) { alert('Tuliskan keterangan penolakan terlebih dahulu.'); return; }
+  closeRejectModal();
+  await decideUser(rejectUserId, 'rejected', note);
+}
+
+// === MONITORING DEALS + CEK MOU & QR TTD ===
+function generateQrSvg(seedText) {
+  const size = 21;
+  let hash = 2166136261;
+  for (let i = 0; i < seedText.length; i++) {
+    hash ^= seedText.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const isFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+  const finderOn = (r, c) => {
+    const lr = r >= size - 7 ? r - (size - 7) : r;
+    const lc = c >= size - 7 ? c - (size - 7) : c;
+    return lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+  };
+  let rects = '';
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      let dark = isFinder(r, c) ? finderOn(r, c) : (((hash = Math.imul(hash ^ (r * 31 + c * 17), 16777619)) >>> 0) % 100) < 46;
+      if (dark) rects += `<rect x="${c * 4 + 4}" y="${r * 4 + 4}" width="4" height="4" fill="#0F291E"/>`;
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="92" height="92" viewBox="0 0 92 92" style="background:white;border:1px solid #D9DDD2;border-radius:8px;">${rects}</svg>`;
+}
+
+async function loadDeals() {
+  const res = await fetch('api/admin.php?action=deals');
+  const json = await res.json();
+  dealsCache = json.data || [];
+  const tbody = document.getElementById('deals-tbody');
+  const statusMap = { active: 'Berjalan', pending: 'Menunggu TTD', completed: 'Selesai' };
+  tbody.innerHTML = dealsCache.map(d => `
+    <tr>
+      <td><strong>${d.event}</strong></td>
+      <td>${d.sponsor}</td>
+      <td>${d.nilai}</td>
+      <td><span class="badge ${d.status === 'active' ? 'badge-success' : d.status === 'pending' ? 'badge-warning' : 'badge-gray'}">${statusMap[d.status] || d.status}</span></td>
+      <td>${d.flags.length ? d.flags.map(f => `<span class="flag-pill">${f}</span>`).join(' ') : '<span class="text-xs text-muted">Aman</span>'}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="inspectDealMou(${d.id})">Cek MoU &amp; TTD</button></td>
+    </tr>
+  `).join('');
+}
+
+function inspectDealMou(dealId) {
+  const d = dealsCache.find(x => x.id === dealId);
+  if (!d || !d.mou) return;
+  const m = d.mou;
+  document.getElementById('adm-mou-num').textContent = m.number;
+  const signedCount = (m.sig_event ? 1 : 0) + (m.sig_sponsor ? 1 : 0);
+  const stBadge = document.getElementById('adm-mou-status');
+  stBadge.className = signedCount === 2 ? 'badge badge-success' : 'badge badge-warning';
+  stBadge.textContent = signedCount === 2 ? 'TTD Lengkap (2/2)' : `Menunggu TTD (${signedCount}/2)`;
+
+  document.getElementById('adm-mou-ev').textContent = d.event;
+  document.getElementById('adm-mou-sp').textContent = d.sponsor;
+  document.getElementById('adm-mou-p1').textContent = m.pasal1;
+  document.getElementById('adm-mou-p2').textContent = m.pasal2;
+
+  if (m.sig_event) {
+    document.getElementById('adm-qr-ev').innerHTML = generateQrSvg(m.sig_event.code + m.sig_event.name);
+    document.getElementById('adm-sig-ev').innerHTML = `<div style="font-weight:700;color:var(--success);">✓ ${m.sig_event.name}</div><div class="text-xs text-muted">${m.sig_event.code} · ${m.sig_event.time}</div>`;
+  } else {
+    document.getElementById('adm-qr-ev').innerHTML = '<span class="text-xs text-muted">Belum TTD</span>';
+    document.getElementById('adm-sig-ev').innerHTML = '';
+  }
+
+  if (m.sig_sponsor) {
+    document.getElementById('adm-qr-sp').innerHTML = generateQrSvg(m.sig_sponsor.code + m.sig_sponsor.name);
+    document.getElementById('adm-sig-sp').innerHTML = `<div style="font-weight:700;color:var(--success);">✓ ${m.sig_sponsor.name}</div><div class="text-xs text-muted">${m.sig_sponsor.code} · ${m.sig_sponsor.time}</div>`;
+  } else {
+    document.getElementById('adm-qr-sp').innerHTML = '<span class="text-xs text-muted">Belum TTD</span>';
+    document.getElementById('adm-sig-sp').innerHTML = '';
+  }
+
+  document.getElementById('admin-mou-modal').classList.remove('hidden');
+}
+
+// === PENGGUNA & AUDIT ===
+async function loadUsers() {
+  const res = await fetch('api/admin.php?action=users');
+  const json = await res.json();
+  allUsersCache = json.data || [];
+  renderUsersTable(allUsersCache);
+}
+
+function renderUsersTable(list) {
+  const tbody = document.getElementById('users-tbody');
+  tbody.innerHTML = list.map(u => `
+    <tr>
+      <td><strong>${u.nama}</strong><div class="text-xs text-muted">${u.email}</div></td>
+      <td><span class="badge ${u.role === 'event' ? 'badge-primary' : 'badge-secondary'}">${u.role === 'event' ? 'Event' : 'Sponsor'}</span></td>
+      <td>${u.entity_name}<div class="text-xs text-muted">${u.category}</div></td>
+      <td><span class="badge ${u.status === 'verified' ? 'badge-success' : u.status === 'pending' ? 'badge-warning' : 'badge-danger'}">${u.status}</span></td>
+      <td><strong>${u.plan === 'pro' ? 'Pro' : 'Free'}</strong></td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="togglePlan(${u.id}, '${u.plan === 'pro' ? 'free' : 'pro'}')">
+          ${u.plan === 'pro' ? 'Jadikan Free' : 'Aktifkan Pro'}
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterUsers(q) {
+  const term = q.toLowerCase();
+  renderUsersTable(allUsersCache.filter(u =>
+    (u.nama + ' ' + u.email + ' ' + u.entity_name).toLowerCase().includes(term)
+  ));
+}
+
+async function togglePlan(userId, newPlan) {
+  const res = await fetch('api/admin.php?action=set_plan', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user_id: userId, plan: newPlan })
+  });
+  const json = await res.json();
+  if (json.success) {
+    await loadStats();
+    await loadUsers();
+  }
+}
+
+async function loadAudit() {
+  const res = await fetch('api/admin.php?action=audit_logs');
+  const json = await res.json();
+  const tbody = document.getElementById('audit-tbody');
+  const list = json.data || [];
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted" style="padding:28px;">Belum ada log audit. Coba setujui/tolak akun atau ubah paket pengguna.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(l => `
+    <tr>
+      <td class="text-xs text-muted">${l.created_at}</td>
+      <td>${l.admin_name}</td>
+      <td><span class="badge ${l.action === 'approve' ? 'badge-success' : l.action === 'reject' ? 'badge-danger' : 'badge-primary'}">${l.action.toUpperCase()}</span></td>
+      <td><strong>${l.label}</strong></td>
+      <td class="text-xs">${l.note || '-'}</td>
+    </tr>
+  `).join('');
+}
+
+// Auto-enter if already logged in this session
+if (sessionStorage.getItem('kridaya_admin_logged_in') === '1') {
+  enterAdminApp();
+}
+</script>
+<script src="js/icons.js"></script>
+</body>
+</html>
